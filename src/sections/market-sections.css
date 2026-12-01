@@ -306,37 +306,6 @@
   outline: 2px solid var(--color-lamp, #ffd56b);
   outline-offset: 2px;
 }
-/* A wisp of steam off an egg, puffed by its own rule. */
-.egg-steam {
-  position: absolute;
-  overflow: visible;
-  stroke: #fff9ee;
-  stroke-width: 2.4;
-  stroke-linecap: round;
-  pointer-events: none;
-}
-.egg-steam path {
-  opacity: 0;
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-}
-.egg-steam path:nth-child(2) {
-  animation-delay: 0.3s;
-}
-@keyframes egg-steam-puff {
-  0% {
-    opacity: 0;
-    transform: translateY(25%) scale(0.9, 0.7);
-  }
-  25% {
-    opacity: 0.8;
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(-45%) scale(1.15, 1.1);
-  }
-}
-
 /* About: the deer lifts its kwek kwek for a nibble now and then (pivoting
  * on its grip at the skewer's foot); on hover it holds it up, steaming. */
 .about-kwek-art {
@@ -371,18 +340,41 @@
   rotate: -14deg;
   scale: 1.06;
 }
+/* The kwek kwek steams like the dishes on the tray (the same wisps), but
+ * only while hovered, puffing again and again. */
 .about-kwek-steam {
-  left: 22%;
-  top: -42%;
-  width: 32%;
+  position: absolute;
+  left: 9.5%;
+  top: -79%;
+  /* The tray's steam size on desktop (it is 16% of a 10.3vw tray). */
+  width: 57%;
+  aspect-ratio: 3 / 5;
+  pointer-events: none;
 }
-.about-kwek:hover .about-kwek-steam path,
-.about-kwek:focus-visible .about-kwek-steam path {
-  animation: egg-steam-puff 1.4s ease-out infinite;
+.about-kwek-steam .tray-wisp {
+  animation: none;
 }
-.about-kwek:hover .about-kwek-steam path:nth-child(2),
-.about-kwek:focus-visible .about-kwek-steam path:nth-child(2) {
-  animation-delay: 0.5s;
+.about-kwek:hover .about-kwek-steam .tray-wisp,
+.about-kwek:focus-visible .about-kwek-steam .tray-wisp {
+  animation: steam-puff 3s ease-out infinite;
+}
+.about-kwek:hover .about-kwek-steam .tray-wisp:nth-child(2),
+.about-kwek:focus-visible .about-kwek-steam .tray-wisp:nth-child(2) {
+  animation-delay: 0.6s;
+}
+/* One puff of tray-wisp, back to back. */
+@keyframes steam-puff {
+  0% {
+    opacity: 0;
+    transform: translate(0, 15%) scale(0.8, 0.5);
+  }
+  25% {
+    opacity: 0.75;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--drift, -15%), -35%) scale(1.1, 1.2);
+  }
 }
 
 /* The image flickers independently of the button's hover glow. */
@@ -395,7 +387,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .about-kwek-art,
-  .egg-steam path {
+  .about-kwek-steam .tray-wisp {
     animation: none !important;
   }
 }
@@ -497,55 +489,75 @@
 .fruit-target:hover {
   background: transparent;
 }
-/* The mango easter egg: hidden under the clip's bottom edge (the top of
- * the pile), it hops out every 7s, and peeks out while its fruit is
- * hovered. */
+/* The mango easter egg: it pops up out of the pile every 7s, growing from
+ * its base, and stays up while its fruit is hovered. */
 .mango-pop {
   position: absolute;
   z-index: 1;
-  /* Only the bottom edge hides it; the sides and top stay open so the
-   * mango isn't cut as it tilts. */
-  clip-path: inset(-100% -100% 0 -100%);
   pointer-events: none;
 }
 .mango-pop img {
-  position: absolute;
-  bottom: 0;
-  max-width: none;
+  display: block;
+  width: 100%;
   height: auto;
-  translate: 0 100%;
+  max-width: none;
+  scale: 0;
+  opacity: 0;
   transform-origin: 50% 100%;
-  animation: mango-hop 7s ease-in-out infinite 3s;
-  transition: translate 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  animation: mango-pop 7s ease-in-out infinite 3s;
 }
-@keyframes mango-hop {
+@keyframes mango-pop {
   0%,
   84%,
   100% {
-    translate: 0 100%;
+    scale: 0;
+    opacity: 0;
     rotate: 0deg;
   }
-  89% {
-    translate: 0 6%;
-    rotate: -12deg;
+  86% {
+    opacity: 1;
   }
-  92% {
-    translate: 0 14%;
-    rotate: -4deg;
+  88% {
+    scale: 1.12;
+    rotate: -10deg;
+  }
+  90%,
+  93% {
+    scale: 1;
+    opacity: 1;
+    rotate: 0deg;
   }
   96% {
-    translate: 0 100%;
-    rotate: 0deg;
+    scale: 0;
+    opacity: 0;
   }
 }
+/* Hovering swaps in its own grow-in rather than transitioning: dropping
+ * the idle animation for a transition skips the transition (on the first
+ * hover, the mango just appeared). */
 .fruit-target:hover + .mango-pop img,
 .fruit-target:focus-visible + .mango-pop img {
-  animation: none;
-  translate: 0 0;
+  animation: mango-peek 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes mango-peek {
+  from {
+    scale: 0;
+    opacity: 0;
+  }
+  to {
+    scale: 1;
+    opacity: 1;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .mango-pop img {
     animation: none;
+  }
+  .fruit-target:hover + .mango-pop img,
+  .fruit-target:focus-visible + .mango-pop img {
+    animation: none;
+    scale: 1;
+    opacity: 1;
   }
 }
 .project-detail {

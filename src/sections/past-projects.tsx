@@ -1,6 +1,6 @@
 "use client";
 
-import { useCollectFood } from "@/components/food-collection";
+import { useCollectFood, useHasFood } from "@/components/food-collection";
 import { EggSparkle } from "@/components/food-egg";
 import { SELECTED_LAYERS } from "@/components/market-art/selected-projects";
 import { ResponsiveScene } from "@/components/responsive-scene";
@@ -12,17 +12,21 @@ import { Fragment, useRef, useState } from "react";
 
 import "./market-sections.css";
 
-/** A mango that hops out of the centre fruit now and then (the mango
- * sticky rice easter egg), off the pile's left shoulder so it clears the
- * sign. `clip` (design px) ends a little into the pile, so the mango rises
- * from behind it; `mango` is its left edge and width there. */
+/** A mango that pops up out of the centre fruit now and then (the mango
+ * sticky rice easter egg): up in the pile, a quarter of the way
+ * across it on desktop, and on the big mango's crown on phones. Its centre
+ * and width in design px. */
 const MANGO_POP = {
-  desktop: { clip: [386, 280, 62, 92], mango: [2, 57] },
-  mobile: { clip: [268, 614, 60, 47], mango: [8.8, 42.4] },
+  desktop: { x: 434, y: 388, width: 57 },
+  mobile: { x: 302, y: 652, width: 42.4 },
 } as const;
+/** The mango art's height over its width. */
+const MANGO_ASPECT = 132 / 152;
 
 function ProjectScene({ mobile }: { mobile: boolean }) {
   const collectFood = useCollectFood();
+  // Once its food is on the tray, the mango has done its job as a hint.
+  const hasMango = useHasFood("mango-sticky-rice");
   const [selected, setSelected] = useState<number | null>(null);
   const selectionRequest = useRef(0);
   const selectProject = async (index: number) => {
@@ -63,7 +67,7 @@ function ProjectScene({ mobile }: { mobile: boolean }) {
         ? [SELECTED_LAYERS[3]]
         : [SELECTED_LAYERS[2]];
   const mango = MANGO_POP[mobile ? "mobile" : "desktop"];
-  const [clipX, clipY, clipW, clipH] = mango.clip;
+  const mangoHeight = mango.width * MANGO_ASPECT;
   const targets = mobile
     ? [
         [36, 492, 121, 261],
@@ -142,10 +146,15 @@ function ProjectScene({ mobile }: { mobile: boolean }) {
             )}
           </button>
           {/* Right after its target, so hovering the target lifts it. */}
-          {index === 1 && selected !== 1 && (
+          {index === 1 && selected !== 1 && !hasMango && (
             <span
               className="mango-pop"
-              style={box(clipX, clipY, clipW, clipH)}
+              style={box(
+                mango.x - mango.width / 2,
+                mango.y - mangoHeight / 2,
+                mango.width,
+                mangoHeight
+              )}
               aria-hidden="true"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -154,10 +163,6 @@ function ProjectScene({ mobile }: { mobile: boolean }) {
                 srcSet="/assets/past-projects/mango@2x.webp 2x, /assets/past-projects/mango@3x.webp 3x"
                 alt=""
                 draggable={false}
-                style={{
-                  left: `${(mango.mango[0] / clipW) * 100}%`,
-                  width: `${(mango.mango[1] / clipW) * 100}%`,
-                }}
               />
             </span>
           )}

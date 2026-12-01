@@ -121,11 +121,14 @@ type Collection = {
   collect: (food: Food, origin: Element) => void;
   /** Enter a sparkle (see `EggSparkle`) into the glint rotation. */
   registerSparkle: (el: HTMLElement, food: Food) => () => void;
+  /** What's on the tray. */
+  foods: readonly Food[];
 };
 
 const FoodCollectionContext = createContext<Collection>({
   collect: () => {},
   registerSparkle: () => () => {},
+  foods: [],
 });
 
 export function useCollectFood() {
@@ -134,6 +137,11 @@ export function useCollectFood() {
 
 export function useRegisterSparkle() {
   return useContext(FoodCollectionContext).registerSparkle;
+}
+
+/** Whether `food` is on the tray already. */
+export function useHasFood(food: Food) {
+  return useContext(FoodCollectionContext).foods.includes(food);
 }
 
 const listFoods = (foods: readonly Food[]) =>
@@ -276,16 +284,21 @@ const Steam = ({ x, y, delay }: { x: number; y: number; delay: number }) => (
       } as React.CSSProperties
     }
   >
-    {[
-      "M6 39c-4-5 4-8 0-13s4-8 0-13 3-7 0-11",
-      "M6 39c4-5-4-8 0-13s-4-8 0-13-3-7 0-11",
-    ].map((d) => (
-      <svg key={d} className="tray-wisp" viewBox="0 0 12 40">
-        <path d={d} />
-      </svg>
-    ))}
+    <SteamWisps />
   </span>
 );
+
+/** The two curling wisps of the tray's steam, shared with the easter eggs
+ * that steam (the about scene's kwek kwek). */
+export const SteamWisps = () =>
+  [
+    "M6 39c-4-5 4-8 0-13s4-8 0-13 3-7 0-11",
+    "M6 39c4-5-4-8 0-13s-4-8 0-13-3-7 0-11",
+  ].map((d) => (
+    <svg key={d} className="tray-wisp" viewBox="0 0 12 40" aria-hidden="true">
+      <path d={d} />
+    </svg>
+  ));
 
 /**
  * The tray in the bottom-left corner of the screen, which fills up as the
@@ -414,8 +427,8 @@ export function FoodCollection({ children }: { children: ReactNode }) {
 
   const flying = new Set(flights.map(({ food }) => food));
   const context = useMemo(
-    () => ({ collect, registerSparkle }),
-    [collect, registerSparkle]
+    () => ({ collect, registerSparkle, foods }),
+    [collect, registerSparkle, foods]
   );
 
   return (

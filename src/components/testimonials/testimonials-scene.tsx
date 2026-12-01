@@ -93,11 +93,15 @@ export const TestimonialsScene = ({ bare = false }: { bare?: boolean }) => {
           aria-label={`Read ${TESTIMONIALS[index].name}'s testimonial`}
           aria-hidden={selected !== null}
           tabIndex={selected === null ? 0 : -1}
-          className="testi-base testi-stall absolute cursor-pointer"
+          className="testi-base testi-stall group absolute cursor-pointer"
           style={frameStyle(stall.base)}
         >
           {stall.id === "pascale" ? (
-            <PascaleCart variant="base" />
+            // The cart's layers ignore the pointer, so it lifts with its
+            // button, as the other carts do.
+            <div className="absolute inset-0 transition-transform duration-300 group-hover:-translate-y-[0.4cqw]">
+              <PascaleCart variant="base" />
+            </div>
           ) : (
             <>
               {/* eslint-disable-next-line @next/next/no-img-element */}

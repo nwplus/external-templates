@@ -1,3 +1,4 @@
+import { SteamWisps } from "@/components/food-collection";
 import { FoodEgg } from "@/components/food-egg";
 import { rasterArt } from "@/lib/raster-art";
 import { cn } from "@/lib/utils";
@@ -128,15 +129,9 @@ export const AboutKwekKwek = ({
           width: `${(KWEK_W / KWEK_HIT.w) * 100}%`,
         }}
       />
-      <svg
-        className="egg-steam about-kwek-steam"
-        viewBox="0 0 24 40"
-        fill="none"
-        aria-hidden="true"
-      >
-        <path d="M7 38c-4-6 4-10 0-17s3-11 0-19" />
-        <path d="M15 38c-4-7 4-11 0-18s3-10 0-18" />
-      </svg>
+      <span className="about-kwek-steam" aria-hidden="true">
+        <SteamWisps />
+      </span>
     </FoodEgg>
   );
 };
