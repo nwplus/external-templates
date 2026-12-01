@@ -84,7 +84,7 @@ function FooterContact() {
         <a href="mailto:info@nwplus.io">Email Us</a>
         <a href="mailto:sponsorship@nwplus.io">Become a Sponsor</a>
         <a
-          href="https://hackp.ac/coc"
+          href="https://github.com/MLH/mlh-policies/blob/main/code-of-conduct.md"
           target="_blank"
           rel="noopener noreferrer"
         >

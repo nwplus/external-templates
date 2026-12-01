@@ -2,16 +2,12 @@
 
 import { ArtworkText } from "@/components/ui/artwork-text";
 import { SceneLayer } from "@/components/ui/scene-layer";
-import {
-  TESTIMONIALS,
-  TESTIMONIALS_HINT,
-  TESTIMONIALS_HINT_OPEN,
-} from "@/constants/testimonials";
+import { TESTIMONIALS, TESTIMONIALS_HINT } from "@/constants/testimonials";
 import { TESTIMONIALS_DESKTOP as L } from "@/constants/testimonials-layout";
 import { frameStyle } from "@/lib/frame";
 import { cn } from "@/lib/utils";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { PascaleCart } from "./pascale-cart";
 import { TestimonialArrows } from "./testimonial-arrows";
@@ -34,11 +30,23 @@ const STALLS = [
  * The whole scene runs edge to edge; the recap opens onto the same picture.
  */
 export const TestimonialsScene = ({ bare = false }: { bare?: boolean }) => {
+  const sceneRef = useRef<HTMLDivElement>(null);
   const [selected, setSelected] = useState<number | null>(null);
   const [leaving, setLeaving] = useState<number | null>(null);
   const [direction, setDirection] = useState<1 | -1>(1);
 
   const person = selected === null ? null : TESTIMONIALS[selected];
+  const reset = () => {
+    setLeaving(null);
+    setSelected(null);
+    requestAnimationFrame(() =>
+      sceneRef.current
+        ?.querySelector<HTMLButtonElement>(
+          ".testi-stall button, button.testi-stall"
+        )
+        ?.focus({ preventScroll: true })
+    );
+  };
 
   const go = (next: number, step?: 1 | -1) => {
     if (next === selected) return;
@@ -49,7 +57,14 @@ export const TestimonialsScene = ({ bare = false }: { bare?: boolean }) => {
 
   return (
     <div
+      ref={sceneRef}
       data-lantern-scene
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && selected !== null) {
+          event.preventDefault();
+          reset();
+        }
+      }}
       data-selected={selected === null ? undefined : ""}
       className={cn(
         "testi-scene @container relative aspect-[1512/982] w-full overflow-hidden bg-[#1b1a26]",
@@ -187,7 +202,17 @@ export const TestimonialsScene = ({ bare = false }: { bare?: boolean }) => {
             className="testi-hint absolute text-center text-[1.323cqw] font-medium text-[#ffe7ac]/85"
             style={frameStyle(person === null ? L.hint : L.hintOpen)}
           >
-            {person === null ? TESTIMONIALS_HINT : TESTIMONIALS_HINT_OPEN}
+            {person === null ? (
+              TESTIMONIALS_HINT
+            ) : (
+              <button
+                type="button"
+                onClick={reset}
+                className="cursor-pointer underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lamp"
+              >
+                Back to all testimonials
+              </button>
+            )}
             {person === null && <span aria-hidden="true"> ▸</span>}
           </p>
         )}
