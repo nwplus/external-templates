@@ -2,6 +2,7 @@
 
 import { ArtworkText } from "@/components/ui/artwork-text";
 import { SceneLayer } from "@/components/ui/scene-layer";
+import { SlabButton } from "@/components/ui/slab-button";
 import { TESTIMONIALS, TESTIMONIALS_HINT } from "@/constants/testimonials";
 import { TESTIMONIALS_DESKTOP as L } from "@/constants/testimonials-layout";
 import { frameStyle } from "@/lib/frame";
@@ -197,25 +198,31 @@ export const TestimonialsScene = ({ bare = false }: { bare?: boolean }) => {
           </div>
         )}
 
-        {!bare && (
-          <p
-            className="testi-hint absolute text-center text-[1.323cqw] font-medium text-[#ffe7ac]/85"
-            style={frameStyle(person === null ? L.hint : L.hintOpen)}
-          >
-            {person === null ? (
-              TESTIMONIALS_HINT
-            ) : (
-              <button
-                type="button"
+        {!bare &&
+          (person === null ? (
+            <p
+              className="testi-hint absolute text-center text-[1.323cqw] font-medium text-[#ffe7ac]/85"
+              style={frameStyle(L.hint)}
+            >
+              {TESTIMONIALS_HINT}
+              <span aria-hidden="true"> ▸</span>
+            </p>
+          ) : (
+            <div
+              className="testi-hint absolute flex items-center justify-center"
+              style={frameStyle(L.hintOpen)}
+            >
+              <SlabButton
+                face="#f2d69f"
+                slab="#cf9f3e"
+                ink="#07354e"
                 onClick={reset}
-                className="cursor-pointer underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lamp"
+                className="text-[1.058cqw]"
               >
                 Back to all testimonials
-              </button>
-            )}
-            {person === null && <span aria-hidden="true"> ▸</span>}
-          </p>
-        )}
+              </SlabButton>
+            </div>
+          ))}
 
         {!bare && (
           <div
