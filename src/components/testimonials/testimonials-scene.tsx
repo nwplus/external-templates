@@ -209,7 +209,7 @@ export const TestimonialsScene = ({ bare = false }: { bare?: boolean }) => {
             </p>
           ) : (
             <div
-              className="testi-hint absolute flex items-center justify-center"
+              className="testi-hint absolute flex -translate-y-[0.9cqw] items-center justify-center"
               style={frameStyle(L.hintOpen)}
             >
               <SlabButton
