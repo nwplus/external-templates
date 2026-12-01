@@ -1,5 +1,16 @@
 "use client";
 
+import { TrayPopup } from "@/components/tray-popup";
+import {
+  TRAY_ASSETS as ASSETS,
+  type Food,
+  FOOD_LABELS,
+  FOODS,
+  PLATES,
+  platesOf,
+  plateStyle,
+  TRAY,
+} from "@/constants/food-tray";
 import { cn } from "@/lib/utils";
 
 import {
@@ -14,73 +25,7 @@ import {
   useState,
 } from "react";
 
-export type Food =
-  | "steamer-of-baozi"
-  | "kwek-kwek"
-  | "corn-dog"
-  | "laksa"
-  | "mango-sticky-rice"
-  | "tanghulu"
-  | "taiyaki"
-  | "strawberry-mini-pancakes";
-
-const FOOD_LABELS: Record<Food, string> = {
-  "steamer-of-baozi": "a steamer of baozi",
-  "kwek-kwek": "kwek kwek",
-  "corn-dog": "Korean fried hotdogs",
-  laksa: "laksa",
-  "mango-sticky-rice": "mango sticky rice",
-  tanghulu: "tanghulu",
-  taiyaki: "taiyaki",
-  "strawberry-mini-pancakes": "strawberry mini pancakes",
-};
-const FOODS = Object.keys(FOOD_LABELS) as Food[];
-
-/** The Figma tray ("food tray" in "fireworks hero w filled tray"). */
-const TRAY = { width: 157.718, height: 113.128 };
-const ASSETS = "/assets/sponsors/interactive";
-
-type Plate = { food: Food; src: string; x: number; y: number; w: number };
-
-/** Each food's art in the filled tray, bottom layer first as in Figma: its
- * export's top-left and width, in tray px. Kwek kwek comes with its dipping
- * sauce, and the taiyaki are a pair. */
-const PLATES: Plate[] = [
-  {
-    food: "steamer-of-baozi",
-    src: "steamer-of-baozi.svg",
-    x: 4.867,
-    y: 3.311,
-    w: 52,
-  },
-  { food: "kwek-kwek", src: "kwek-kwek.svg", x: 109.906, y: 1.873, w: 58 },
-  { food: "corn-dog", src: "corn-dog.svg", x: 125.783, y: -2.726, w: 48 },
-  { food: "laksa", src: "laksa.svg?v=2", x: 105.535, y: 61.725, w: 46 },
-  {
-    food: "mango-sticky-rice",
-    src: "mango-sticky-rice.svg?v=2",
-    x: 29.402,
-    y: 61.38,
-    w: 61,
-  },
-  { food: "tanghulu", src: "tanghulu.svg?v=2", x: -10.02, y: 55.497, w: 47 },
-  {
-    food: "kwek-kwek",
-    src: "manongs-sawsawan.svg",
-    x: 112.35,
-    y: 30.765,
-    w: 25,
-  },
-  { food: "taiyaki", src: "taiyaki.svg?v=2", x: 60.748, y: 0.194, w: 36 },
-  { food: "taiyaki", src: "taiyaki.svg?v=2", x: 71.457, y: 4.284, w: 36 },
-  {
-    food: "strawberry-mini-pancakes",
-    src: "strawberry-pancakes.png",
-    x: 62.502,
-    y: 27.02,
-    w: 43,
-  },
-];
+export type { Food };
 
 /** Hot food lets off steam once it's on the tray: where the wisps rise from
  * (the dish's centre, in tray px) and when, so they don't puff in step. */
@@ -90,14 +35,13 @@ const STEAM: { food: Food; x: number; y: number; delay: number }[] = [
   { food: "kwek-kwek", x: 134, y: 24, delay: 10 },
 ];
 
-const plateStyle = ({ x, y, w }: Plate) => ({
-  left: `${(x / TRAY.width) * 100}%`,
-  top: `${(y / TRAY.height) * 100}%`,
-  width: `${(w / TRAY.width) * 100}%`,
-});
+/** How long the tray stays out after food lands before tucking back. */
+const TUCK_DELAY = 1600;
 
 /** What's on the tray survives a reload, in this browser only. */
 const STORAGE_KEY = "nwhacks2027:tray";
+/** Whether the visitor has opened the tray before, in this browser. */
+const OPENED_KEY = "nwhacks2027:tray-opened";
 
 const readStored = (): Food[] => {
   try {
@@ -148,8 +92,6 @@ const listFoods = (foods: readonly Food[]) =>
   foods.map((food) => FOOD_LABELS[food]).join(", ");
 
 type Flight = { id: number; food: Food; from: DOMRect };
-
-const platesOf = (food: Food) => PLATES.filter((plate) => plate.food === food);
 
 /** Ease in and out of the arc, so the food leaves gently and settles. */
 const easeInOut = (t: number) =>
@@ -306,6 +248,10 @@ export const SteamWisps = () =>
  * `useCollectFood()` and hand it the food their egg gives (and the element
  * that was clicked, which the food flies from).
  *
+ * It peeks in from the left edge and wiggles now and then; clicking it
+ * opens the enlarged tray (TrayPopup), where nugget explains the hunt and
+ * hands over the stamp once all eight are found.
+ *
  * It also runs the eggs' glints: every few seconds one sparkle on screen,
  * on an egg whose food is still missing, twinkles.
  */
@@ -317,14 +263,28 @@ export function FoodCollection({ children }: { children: ReactNode }) {
   // drops into place instead.
   const [popped, setPopped] = useState<Food | null>(null);
   const [flights, setFlights] = useState<Flight[]>([]);
-  const [tray, setTray] = useState<HTMLDivElement | null>(null);
+  const [tray, setTray] = useState<HTMLButtonElement | null>(null);
   const flightId = useRef(0);
+  // The tray rests mostly past the left edge. It slides all the way out to
+  // catch food, and tucks back in a moment after the last one lands.
+  const [out, setOut] = useState(false);
+  const tuckTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  // The enlarged tray, over the page; the corner tray hides while it's up.
+  const [open, setOpen] = useState(false);
+  // Once it's been opened, the tray has done its job of catching the eye:
+  // from then on it sits all the way out in the corner, without wiggling.
+  const [settled, setSettled] = useState(false);
 
   // Storage only exists in the browser, so the stored tray is read after the
   // first render (which matches the static export: an empty tray).
   useEffect(() => {
     const stored = readStored();
     if (stored.length) setFoods(stored);
+    try {
+      if (localStorage.getItem(OPENED_KEY) === "1") setSettled(true);
+    } catch {
+      // Blocked storage: it peeks again on every visit.
+    }
   }, []);
 
   // Fetch the food art up front, so a plate has its size from the first
@@ -345,16 +305,17 @@ export function FoodCollection({ children }: { children: ReactNode }) {
       }
       const from = origin.getBoundingClientRect();
       // Food found before the tray has slid in (the hero's gate, right
-      // away) calls the tray in now rather than flying off screen.
+      // away) calls the tray out now rather than flying off screen.
       for (const animation of tray?.getAnimations() ?? []) {
         if (
           animation instanceof CSSAnimation &&
-          animation.animationName === "tray-slide-in" &&
-          Number(animation.currentTime) < 1000
+          animation.animationName === "tray-slide-in"
         ) {
-          animation.currentTime = 1000;
+          animation.finish();
         }
       }
+      clearTimeout(tuckTimer.current);
+      setOut(true);
       if (from.width > 0 && !reducedMotion()) {
         setFlights((current) => [
           ...current,
@@ -363,14 +324,23 @@ export function FoodCollection({ children }: { children: ReactNode }) {
       } else {
         setLanded(food);
         setPopped(food);
+        tuckTimer.current = setTimeout(() => setOut(false), TUCK_DELAY);
       }
     },
     [foods, tray]
   );
+  useEffect(() => () => clearTimeout(tuckTimer.current), []);
 
   const land = useCallback(
     (flight: Flight) => {
-      setFlights((current) => current.filter(({ id }) => id !== flight.id));
+      setFlights((current) => {
+        const left = current.filter(({ id }) => id !== flight.id);
+        if (!left.length) {
+          clearTimeout(tuckTimer.current);
+          tuckTimer.current = setTimeout(() => setOut(false), TUCK_DELAY);
+        }
+        return left;
+      });
       setLanded(flight.food);
       // The tray dips under the food and springs back.
       tray?.animate(
@@ -434,15 +404,28 @@ export function FoodCollection({ children }: { children: ReactNode }) {
   return (
     <FoodCollectionContext.Provider value={context}>
       {children}
-      <div
+      <button
         ref={setTray}
+        type="button"
         className="food-collection"
-        role="img"
-        aria-label={
+        data-out={out ? "" : undefined}
+        data-settled={settled ? "" : undefined}
+        data-hidden={open ? "" : undefined}
+        aria-haspopup="dialog"
+        aria-label={`Open food tray: ${
           foods.length
-            ? `Food tray with ${listFoods(foods)}`
-            : "Empty food tray"
-        }
+            ? `${foods.length} of ${FOODS.length} found, ${listFoods(foods)}`
+            : "empty"
+        }`}
+        onClick={() => {
+          setOpen(true);
+          setSettled(true);
+          try {
+            localStorage.setItem(OPENED_KEY, "1");
+          } catch {
+            // Blocked storage: it settles for this visit only.
+          }
+        }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={`${ASSETS}/tray.svg`} alt="" className="food-tray" />
@@ -465,7 +448,7 @@ export function FoodCollection({ children }: { children: ReactNode }) {
         ).map((steam) => (
           <Steam key={steam.food} {...steam} />
         ))}
-      </div>
+      </button>
       {tray &&
         flights.map((flight) => (
           <FoodFlight
@@ -475,6 +458,9 @@ export function FoodCollection({ children }: { children: ReactNode }) {
             onLand={land}
           />
         ))}
+      {open && tray && (
+        <TrayPopup foods={foods} origin={tray} onClose={() => setOpen(false)} />
+      )}
       <span className="sr-only" role="status">
         {landed ? `Collected ${FOOD_LABELS[landed]}!` : ""}
       </span>
