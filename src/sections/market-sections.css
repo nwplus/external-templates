@@ -541,7 +541,7 @@
 .fruit-target:hover + .mango-pop img,
 .fruit-target:focus-visible + .mango-pop img {
   animation: none;
-  translate: 0 38%;
+  translate: 0 0;
 }
 @media (prefers-reduced-motion: reduce) {
   .mango-pop img {
