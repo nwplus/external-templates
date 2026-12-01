@@ -25,8 +25,28 @@ export function useContinuousCarousel(memberCount: number) {
       written = viewport.scrollLeft;
     };
     const measure = () => {
+      const previousSpan = span;
       span = copy.getBoundingClientRect().width;
-      write(reduced.matches ? 0 : span);
+      write(
+        reduced.matches
+          ? 0
+          : previousSpan
+            ? (position / previousSpan) * span
+            : span
+      );
+      const focused = document.activeElement;
+      if (
+        focused instanceof HTMLElement &&
+        viewport.contains(focused) &&
+        focused !== viewport
+      ) {
+        const portrait = focused.getBoundingClientRect();
+        const bounds = viewport.getBoundingClientRect();
+        if (portrait.left < bounds.left)
+          write(viewport.scrollLeft + portrait.left - bounds.left);
+        else if (portrait.right > bounds.right)
+          write(viewport.scrollLeft + portrait.right - bounds.right);
+      }
     };
     const focusedPortrait = () =>
       viewport.contains(document.activeElement) &&
