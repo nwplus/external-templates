@@ -1,7 +1,7 @@
 export const RECAP_DESKTOP_PHOTOS = [
   {
     src: "/assets/recap/desktop-photo-1.png",
-    alt: "nwHacks recap photo 1",
+    alt: "Attendees raise their hands during a swag giveaway in a lecture hall.",
     width: 318,
     height: 180,
     box: {
@@ -10,14 +10,14 @@ export const RECAP_DESKTOP_PHOTOS = [
       w: 20.972456755461515,
       h: 18.316648836776828,
     },
-    fullSrc: "/assets/recap/photo-full-1.png",
+    fullSrc: "/assets/recap/photo-full-1.webp",
     fullWidth: 1692,
     fullHeight: 1128,
     rotation: 5.251,
   },
   {
     src: "/assets/recap/desktop-photo-2.png",
-    alt: "nwHacks recap photo 2",
+    alt: "Participants collaborate around laptops at a classroom table.",
     width: 228,
     height: 192,
     box: {
@@ -26,14 +26,14 @@ export const RECAP_DESKTOP_PHOTOS = [
       w: 15.053384770791997,
       h: 19.480770134391705,
     },
-    fullSrc: "/assets/recap/photo-full-2.png",
+    fullSrc: "/assets/recap/photo-full-2.webp",
     fullWidth: 1696,
     fullHeight: 1128,
     rotation: 6.154,
   },
   {
     src: "/assets/recap/desktop-photo-3.png",
-    alt: "nwHacks recap photo 3",
+    alt: "Participants pose beside a tall stack of takeout boxes in the atrium.",
     width: 237,
     height: 235,
     box: {
@@ -42,14 +42,14 @@ export const RECAP_DESKTOP_PHOTOS = [
       w: 15.671174992959966,
       h: 23.852588785641547,
     },
-    fullSrc: "/assets/recap/photo-full-3.png",
+    fullSrc: "/assets/recap/photo-full-3.webp",
     fullWidth: 1132,
     fullHeight: 1696,
     rotation: 3.646,
   },
   {
     src: "/assets/recap/desktop-photo-4.png",
-    alt: "nwHacks recap photo 4",
+    alt: "A speaker presents to a crowded lecture hall.",
     width: 294,
     height: 179,
     box: {
@@ -58,7 +58,7 @@ export const RECAP_DESKTOP_PHOTOS = [
       w: 19.38799499834656,
       h: 18.13770923497963,
     },
-    fullSrc: "/assets/recap/photo-full-4.png",
+    fullSrc: "/assets/recap/photo-full-4.webp",
     fullWidth: 1696,
     fullHeight: 1132,
     rotation: 0,
@@ -82,7 +82,7 @@ export const RECAP_DESKTOP_PHOTOS = [
   },
   {
     src: "/assets/recap/desktop-photo-6.png",
-    alt: "nwHacks recap photo 6",
+    alt: "Four participants pose together in front of a classroom chalkboard.",
     width: 266,
     height: 203,
     box: {
@@ -91,14 +91,14 @@ export const RECAP_DESKTOP_PHOTOS = [
       w: 17.55164212019986,
       h: 20.639196578451184,
     },
-    fullSrc: "/assets/recap/photo-full-6.png",
+    fullSrc: "/assets/recap/photo-full-6.webp",
     fullWidth: 1692,
     fullHeight: 1128,
     rotation: 4.778,
   },
   {
     src: "/assets/recap/desktop-photo-7.png",
-    alt: "nwHacks recap photo 7",
+    alt: "Participants work on laptops at a long table.",
     width: 260,
     height: 196,
     box: {
@@ -107,7 +107,7 @@ export const RECAP_DESKTOP_PHOTOS = [
       w: 17.17432415674603,
       h: 19.878715313136457,
     },
-    fullSrc: "/assets/recap/photo-full-7.png",
+    fullSrc: "/assets/recap/photo-full-7.webp",
     fullWidth: 1632,
     fullHeight: 1088,
     rotation: 0.21,
@@ -131,7 +131,7 @@ export const RECAP_DESKTOP_PHOTOS = [
   },
   {
     src: "/assets/recap/desktop-photo-9.png",
-    alt: "nwHacks recap photo 9",
+    alt: "A presenter raises a fist while speaking into a microphone.",
     width: 258,
     height: 280,
     box: {
@@ -140,7 +140,7 @@ export const RECAP_DESKTOP_PHOTOS = [
       w: 17.017425052703373,
       h: 28.473093067798498,
     },
-    fullSrc: "/assets/recap/photo-full-9.png",
+    fullSrc: "/assets/recap/photo-full-9.webp",
     fullWidth: 1128,
     fullHeight: 1696,
     rotation: -11.28,

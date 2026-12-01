@@ -86,6 +86,8 @@ export const RecapScene = () => {
                       <img
                         src={photo.src}
                         alt={photo.alt}
+                        loading="lazy"
+                        decoding="async"
                         draggable={false}
                         className="size-full select-none"
                       />
