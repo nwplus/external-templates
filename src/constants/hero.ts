@@ -4,7 +4,7 @@ export const HERO_DATE_LOCATION = "January 16-17 | UBC Life Sciences Institute";
 
 export interface RoleLink {
   label: string;
-  /** Left empty until the application forms are ready. */
+  /** Published application destination. */
   href: string;
   /** Button face and the darker slab under it (Figma "button text hero"). */
   face: string;
@@ -15,26 +15,29 @@ export interface RoleLink {
 export const HERO_ROLE_LINKS: RoleLink[] = [
   {
     label: "Hacker",
-    href: "",
+    href: "https://portal.nwplus.io/nwhacks",
     face: "#f2d69f",
     slab: "#cf9f3e",
     ink: "#07354e",
   },
   {
     label: "Mentor",
-    href: "",
+    href: "https://forms.gle/GvNS7zqGGsYcQ8Gv9",
     face: "#88a6e4",
     slab: "#4f548a",
     ink: "#103c5d",
   },
   {
     label: "Volunteer",
-    href: "",
+    href: "https://forms.gle/uSyW8aZnhpmneNK19",
     face: "#bbdea7",
     slab: "#408679",
     ink: "#1c4671",
   },
 ];
 
-/** Left empty until the sponsorship package link is ready. */
-export const SPONSOR_LINK = { label: "Become a Sponsor", href: "" };
+/** Sponsorship inquiries. */
+export const SPONSOR_LINK = {
+  label: "Become a Sponsor",
+  href: "mailto:sponsorship@nwplus.io",
+};

@@ -2,16 +2,13 @@
 
 import { ArtworkText } from "@/components/ui/artwork-text";
 import { SceneLayer } from "@/components/ui/scene-layer";
-import {
-  TESTIMONIALS,
-  TESTIMONIALS_HINT,
-  TESTIMONIALS_HINT_OPEN,
-} from "@/constants/testimonials";
+import { SlabButton } from "@/components/ui/slab-button";
+import { TESTIMONIALS, TESTIMONIALS_HINT } from "@/constants/testimonials";
 import { TESTIMONIALS_DESKTOP as L } from "@/constants/testimonials-layout";
 import { frameStyle } from "@/lib/frame";
 import { cn } from "@/lib/utils";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { PascaleCart } from "./pascale-cart";
 import { TestimonialArrows } from "./testimonial-arrows";
@@ -34,11 +31,23 @@ const STALLS = [
  * The whole scene runs edge to edge; the recap opens onto the same picture.
  */
 export const TestimonialsScene = ({ bare = false }: { bare?: boolean }) => {
+  const sceneRef = useRef<HTMLDivElement>(null);
   const [selected, setSelected] = useState<number | null>(null);
   const [leaving, setLeaving] = useState<number | null>(null);
   const [direction, setDirection] = useState<1 | -1>(1);
 
   const person = selected === null ? null : TESTIMONIALS[selected];
+  const reset = () => {
+    setLeaving(null);
+    setSelected(null);
+    requestAnimationFrame(() =>
+      sceneRef.current
+        ?.querySelector<HTMLButtonElement>(
+          ".testi-stall button, button.testi-stall"
+        )
+        ?.focus({ preventScroll: true })
+    );
+  };
 
   const go = (next: number, step?: 1 | -1) => {
     if (next === selected) return;
@@ -49,7 +58,14 @@ export const TestimonialsScene = ({ bare = false }: { bare?: boolean }) => {
 
   return (
     <div
+      ref={sceneRef}
       data-lantern-scene
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && selected !== null) {
+          event.preventDefault();
+          reset();
+        }
+      }}
       data-selected={selected === null ? undefined : ""}
       className={cn(
         "testi-scene @container relative aspect-[1512/982] w-full overflow-hidden bg-[#1b1a26]",
@@ -182,19 +198,38 @@ export const TestimonialsScene = ({ bare = false }: { bare?: boolean }) => {
           </div>
         )}
 
-        {!bare && (
-          <p
-            className="testi-hint absolute text-center text-[1.323cqw] font-medium text-[#ffe7ac]/85"
-            style={frameStyle(person === null ? L.hint : L.hintOpen)}
-          >
-            {person === null ? TESTIMONIALS_HINT : TESTIMONIALS_HINT_OPEN}
-            {person === null && <span aria-hidden="true"> ▸</span>}
-          </p>
-        )}
+        {!bare &&
+          (person === null ? (
+            <p
+              className="testi-hint absolute text-center text-[1.323cqw] font-medium text-[#ffe7ac]/85"
+              style={frameStyle(L.hint)}
+            >
+              {TESTIMONIALS_HINT}
+              <span aria-hidden="true"> ▸</span>
+            </p>
+          ) : (
+            <div
+              className="testi-hint absolute flex items-center justify-center"
+              style={frameStyle(L.hintOpen)}
+            >
+              <SlabButton
+                face="#f2d69f"
+                slab="#cf9f3e"
+                ink="#07354e"
+                onClick={reset}
+                className="text-[1.058cqw]"
+              >
+                Back to all testimonials
+              </SlabButton>
+            </div>
+          ))}
 
         {!bare && (
           <div
-            className={cn("absolute", person === null && "invisible")}
+            className={cn(
+              "absolute translate-y-[0.8cqw]",
+              person === null && "invisible"
+            )}
             style={frameStyle(L.arrows)}
           >
             <TestimonialArrows

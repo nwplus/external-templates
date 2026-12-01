@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { getApplicationDeadline, getFaqs, toDeadlineMs } from "./platform-api";
 
 const respondWith = (status: number, body: unknown) => {
-  const fetchMock = vi.fn(
+  const fetchMock = vi.fn<typeof fetch>(
     async () => new Response(JSON.stringify(body), { status })
   );
   vi.stubGlobal("fetch", fetchMock);

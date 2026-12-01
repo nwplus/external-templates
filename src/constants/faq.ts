@@ -75,12 +75,12 @@ export const FAQ_FALLBACK: FaqsByCategory = {
     {
       question: "When can I start hacking?",
       answer:
-        "Hacking is only allowed to begin after Opening Ceremonies on January 16th at 12:00pm PST. Before that time, you are welcome to brainstorm ideas, but nothing can be designed, coded, or initialized for the project prior to the start of the hacking period.",
+        "Hacking is only allowed to begin after Opening Ceremonies on January 16, 2027 at 11:00am Pacific Standard Time (PST, UTC-8). Before that time, you are welcome to brainstorm ideas, but nothing can be designed, coded, or initialized for the project prior to the start of the hacking period.",
     },
     {
       question: "Can I work on previous projects?",
       answer:
-        "No, all projects must be built from scratch. Nothing can be designed, coded, or initialized for the project prior to the hackathon. However, you are welcome to brainstorm ideas beforehand. This rule is strictly adhered to at nwHacks and any team found working on previous projects will be automatically disqualified in the event.\n\nIf you are using libraries or tools that you have made in the past, don't worry as this does not apply. Make sure to cite this work in your code repository.",
+        "No, all projects must be built from scratch. Nothing can be designed, coded, or initialized for the project prior to the hackathon. However, you are welcome to brainstorm ideas beforehand. This rule is strictly adhered to at nwHacks and any team found working on previous projects will be automatically disqualified in the event.",
     },
   ],
   logistics: [
