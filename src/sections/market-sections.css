@@ -535,9 +535,13 @@
 /* Hovering swaps in its own grow-in rather than transitioning: dropping
  * the idle animation for a transition skips the transition (on the first
  * hover, the mango just appeared). */
-.fruit-target:hover + .mango-pop img,
 .fruit-target:focus-visible + .mango-pop img {
   animation: mango-peek 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@media (hover: hover) {
+  .fruit-target:hover + .mango-pop img {
+    animation: mango-peek 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
 }
 @keyframes mango-peek {
   from {
