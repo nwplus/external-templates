@@ -8,7 +8,7 @@ const PLACEHOLDER = { days: "00", hours: "00", minutes: "00" };
 /**
  * "Applications close in:" with days / hrs / min (Figma "timer"). Every size
  * inside is em-based off the 29px heading, so scale the whole block with a
- * font-size on `className`. Until the deadline arrives from Firestore (there
+ * font-size on `className`. Until the deadline arrives from the API (there
  * is no fallback date) the whole block keeps its space but stays hidden, so
  * nothing shifts when it lands.
  */

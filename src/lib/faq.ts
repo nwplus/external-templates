@@ -17,9 +17,9 @@ const tankFor = (category: string | undefined): FaqCategoryId | null => {
 };
 
 /**
- * Sorts FAQ docs into the three tanks by their Firestore `category`, keeping
+ * Sorts FAQs into the three tanks by their API `category`, keeping
  * their order. Docs with an unknown category or missing text are dropped. A
- * tank Firestore has nothing for falls back to the design's questions, so no
+ * tank the API has nothing for falls back to the design's questions, so no
  * tank ever opens empty.
  */
 export const faqsByCategory = (

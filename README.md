@@ -22,6 +22,10 @@ pnpm dev
 
 Open http://localhost:3000 with your browser to see the result.
 
+## Data
+
+The site reads its FAQs (at build time) and the application deadline (in the browser, refreshed every minute) from the nwPlus platform's public API; see `src/lib/platform-api.ts`. Dev builds read the staging API and `build:prod` reads `https://api.nwplus.io`; set `NEXT_PUBLIC_API_URL` to use another one. Organizers edit both in the platform admin. Nothing reads Firebase: it only hosts the built site.
+
 ## Deploying
 
 Sites are hosted on Firebase Hosting and deployed by `.github/workflows/firebase_deploy.yaml`:

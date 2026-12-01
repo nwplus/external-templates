@@ -2,7 +2,7 @@ export const FAQ_TITLE = "FAQs";
 export const FAQ_HINT = "Click on a tank to learn more";
 export const FAQ_HINT_TOUCH = "Tap on a tank to learn more";
 
-/** The three topic tanks, top to bottom, with the Firestore `category` each
+/** The three topic tanks, top to bottom, with the API `category` each
  * one shows. */
 export const FAQ_CATEGORIES = [
   { id: "general", label: "General", categories: ["General"] },
@@ -26,8 +26,8 @@ export interface FaqEntry {
 export type FaqsByCategory = Record<FaqCategoryId, FaqEntry[]>;
 
 /**
- * Shown for any tank Firestore has nothing for (no FAQ docs are tagged
- * nwHacks2027 yet). The copy follows the nwHacks 2027 website copy doc.
+ * Shown for any tank the platform API has nothing for (until organizers add
+ * nwHacks 2027 FAQs in the admin). The copy follows the nwHacks 2027 website copy doc.
  */
 export const FAQ_FALLBACK: FaqsByCategory = {
   general: [
