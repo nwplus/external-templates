@@ -209,7 +209,7 @@ export const TestimonialsScene = ({ bare = false }: { bare?: boolean }) => {
             </p>
           ) : (
             <div
-              className="testi-hint absolute flex -translate-y-[0.9cqw] items-center justify-center"
+              className="testi-hint absolute flex items-center justify-center"
               style={frameStyle(L.hintOpen)}
             >
               <SlabButton
@@ -226,7 +226,10 @@ export const TestimonialsScene = ({ bare = false }: { bare?: boolean }) => {
 
         {!bare && (
           <div
-            className={cn("absolute", person === null && "invisible")}
+            className={cn(
+              "absolute translate-y-[0.8cqw]",
+              person === null && "invisible"
+            )}
             style={frameStyle(L.arrows)}
           >
             <TestimonialArrows
