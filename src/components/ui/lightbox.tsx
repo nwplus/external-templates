@@ -276,10 +276,18 @@ export const LightboxTrigger = ({
   children,
 }: TriggerProps) => {
   const show = useContext(OpenPhoto);
+  const preview = useRef<HTMLImageElement | null>(null);
+  const warmPhoto = () => {
+    if (preview.current?.getAttribute("src") === photo.src) return;
+    preview.current = new window.Image();
+    preview.current.src = photo.src;
+  };
   return (
     <button
       type="button"
       aria-label={`Open photo: ${photo.alt}`}
+      onPointerEnter={warmPhoto}
+      onFocus={warmPhoto}
       onClick={(event) => {
         const trigger = event.currentTarget;
         show?.(photo, onClosed && (() => onClosed(trigger)));

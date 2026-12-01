@@ -51,8 +51,8 @@ export const RecapSceneMobile = () => (
             photo={{
               src: full.fullSrc,
               rotation: full.rotation,
-              alt: `nwHacks recap photo ${index + 1}`,
-              caption: `nwHacks recap photo ${index + 1}`,
+              alt: full.alt,
+              caption: full.alt,
               width: full.fullWidth,
               height: full.fullHeight,
             }}
@@ -65,7 +65,9 @@ export const RecapSceneMobile = () => (
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={`/assets/recap/${photo.src}.webp`}
-              alt={`nwHacks recap photo ${index + 1}`}
+              alt={full.alt}
+              loading="lazy"
+              decoding="async"
               draggable={false}
               className="size-full select-none"
             />
