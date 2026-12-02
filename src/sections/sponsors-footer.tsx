@@ -15,6 +15,7 @@ import {
 } from "@/constants/footer-road";
 import { MOBILE_DINING, TEAM_HEADINGS } from "@/constants/market-interactions";
 import { SPONSORS_DESKTOP, SPONSORS_MOBILE } from "@/constants/section-art";
+import { type PublicSponsor } from "@/lib/platform-api";
 import { cn } from "@/lib/utils";
 
 import { useId, useState } from "react";
@@ -134,14 +135,28 @@ function FooterContact() {
   );
 }
 
-function SponsorsScene({ mobile }: { mobile: boolean }) {
+function SponsorsScene({
+  mobile,
+  sponsors,
+}: {
+  mobile: boolean;
+  sponsors: PublicSponsor[];
+}) {
   const collectFood = useCollectFood();
   const [slide, setSlide] = useState(0);
+  /** Sponsors with a blurb are the featured lantern slides. */
+  const featured = sponsors.filter(
+    (sponsor) => sponsor.blurb?.trim() && sponsor.logoUrl
+  );
+  const current = featured[slide];
   /** The last slide is a tray easter egg: the laksa flies from `origin`,
    * the arrow or dot that got there. */
   const selectSlide = (index: number, origin: HTMLElement) => {
+    if (featured.length === 0) return;
     setSlide(index);
-    if (index === 5) collectFood("laksa", origin);
+    if (featured.length > 1 && index === featured.length - 1) {
+      collectFood("laksa", origin);
+    }
   };
   const width = mobile ? 402 : 1512;
   const height = mobile ? 2450 : 4139;
@@ -271,12 +286,34 @@ function SponsorsScene({ mobile }: { mobile: boolean }) {
           mobile ? box(8, 417, 386.837, 254.16) : box(327, 590, 858.2, 563.856)
         }
       >
-        {/* TODO: Supply the approved featured-sponsor slide content. */}
+        {current &&
+          (current.linkUrl ? (
+            <a
+              className="sponsor-feature"
+              href={current.linkUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Visit ${current.name}`}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={current.logoUrl!} alt={current.name} />
+            </a>
+          ) : (
+            <div className="sponsor-feature">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={current.logoUrl!} alt={current.name} />
+            </div>
+          ))}
         <button
           className="sponsor-next"
           type="button"
           aria-label="Next featured sponsor"
-          onClick={(event) => selectSlide((slide + 1) % 6, event.currentTarget)}
+          onClick={(event) =>
+            selectSlide(
+              (slide + 1) % Math.max(featured.length, 1),
+              event.currentTarget
+            )
+          }
         />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -308,48 +345,53 @@ function SponsorsScene({ mobile }: { mobile: boolean }) {
                 )
           }
         />
-        <div className="sponsor-dots">
-          {Array.from({ length: 6 }, (_, index) => (
-            <button
-              key={index}
-              className={cn(
-                slide === index && "active",
-                index === 5 && "sponsor-dot-bowl"
-              )}
-              type="button"
-              aria-label={`Featured sponsor slide ${index + 1}`}
-              aria-pressed={slide === index}
-              onClick={(event) => selectSlide(index, event.currentTarget)}
-            >
-              {/* The last dot is a little bowl: what's on that slide. */}
-              {index === 5 && (
-                <>
-                  <svg viewBox="0 0 12 10" aria-hidden="true">
-                    <path d="M7.2 3.6 11.4.4M5.6 3.6 9.6.9" />
-                    <path d="M.6 4.4h10.8a5.4 5.4 0 0 1-10.8 0Z" />
-                  </svg>
-                  <EggSparkle
-                    food="laksa"
-                    x={70}
-                    y={-60}
-                    size={mobile ? 2 : 0.8}
-                  />
-                </>
-              )}
-            </button>
-          ))}
-        </div>
+        {featured.length > 0 && (
+          <div className="sponsor-dots">
+            {featured.map((sponsor, index) => {
+              const bowl = featured.length > 1 && index === featured.length - 1;
+              return (
+                <button
+                  key={sponsor.id}
+                  className={cn(
+                    slide === index && "active",
+                    bowl && "sponsor-dot-bowl"
+                  )}
+                  type="button"
+                  aria-label={`Show ${sponsor.name}`}
+                  aria-pressed={slide === index}
+                  onClick={(event) => selectSlide(index, event.currentTarget)}
+                >
+                  {/* The last dot is a little bowl: what's on that slide. */}
+                  {bowl && (
+                    <>
+                      <svg viewBox="0 0 12 10" aria-hidden="true">
+                        <path d="M7.2 3.6 11.4.4M5.6 3.6 9.6.9" />
+                        <path d="M.6 4.4h10.8a5.4 5.4 0 0 1-10.8 0Z" />
+                      </svg>
+                      <EggSparkle
+                        food="laksa"
+                        x={70}
+                        y={-60}
+                        size={mobile ? 2 : 0.8}
+                      />
+                    </>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        )}
         <span className="sr-only" aria-live="polite">
-          Featured sponsor slide {slide + 1} of 6
+          {current
+            ? `Featured sponsor ${slide + 1} of ${featured.length}: ${current.name}`
+            : "No featured sponsors"}
         </span>
       </div>
-      <div className="sr-only">
-        Sponsors: Amazon, Meta, Jane Street, TD Bank,{" "}
-        {mobile
-          ? "Figma, Citadel, Breka"
-          : "EA, Microsoft, Google, Figma, Citadel, IBM, Breka"}
-        .
-      </div>
+      {sponsors.length > 0 && (
+        <div className="sr-only">
+          Sponsors: {sponsors.map((sponsor) => sponsor.name.trim()).join(", ")}.
+        </div>
+      )}
       <footer
         className="scene-footer"
         style={mobile ? box(0, 1508, 402, 942) : box(0, 2750, 1512, 1389)}
@@ -363,7 +405,11 @@ function SponsorsScene({ mobile }: { mobile: boolean }) {
 }
 
 /** Lantern sponsors and illustrated footer, matching both supplied layouts. */
-export default function SponsorsFooter() {
+export default function SponsorsFooter({
+  sponsors,
+}: {
+  sponsors: PublicSponsor[];
+}) {
   return (
     <section
       id="sponsors"
@@ -373,8 +419,8 @@ export default function SponsorsFooter() {
     >
       <span id="contact" className="contact-anchor" aria-hidden="true" />
       <ResponsiveScene
-        desktop={<SponsorsScene mobile={false} />}
-        mobile={<SponsorsScene mobile />}
+        desktop={<SponsorsScene mobile={false} sponsors={sponsors} />}
+        mobile={<SponsorsScene mobile sponsors={sponsors} />}
       />
     </section>
   );

@@ -17,8 +17,28 @@ export interface PublicFaq {
   category: string;
 }
 
+export type SponsorTier =
+  | "title"
+  | "platinum"
+  | "gold"
+  | "silver"
+  | "bronze"
+  | "startup"
+  | "inkind";
+
+export interface PublicSponsor {
+  id: string;
+  name: string;
+  tier: SponsorTier;
+  logoUrl: string | null;
+  linkUrl: string | null;
+  /** Non-empty for the sponsors featured in the lantern carousel. */
+  blurb: string | null;
+}
+
 interface PublicContent {
   faqs: PublicFaq[];
+  sponsors: PublicSponsor[];
 }
 
 interface PublicConfig {
@@ -40,6 +60,13 @@ const read = async <T>(resource: "config" | "content"): Promise<T | null> => {
 /** This season's FAQs in organizer order; empty before the season exists. */
 export const getFaqs = async (): Promise<PublicFaq[]> =>
   (await read<PublicContent>("content"))?.faqs ?? [];
+
+/**
+ * This season's sponsors in the platform's canonical order (manual order,
+ * then tier); empty before the season exists.
+ */
+export const getSponsors = async (): Promise<PublicSponsor[]> =>
+  (await read<PublicContent>("content"))?.sponsors ?? [];
 
 export const toDeadlineMs = (iso: string | null | undefined): number | null => {
   if (!iso) return null;
