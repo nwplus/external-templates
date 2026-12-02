@@ -148,6 +148,15 @@ const TIERS: readonly { tier: SponsorTier; label: string; lantern: boolean }[] =
     { tier: "inkind", label: "In-kind sponsors", lantern: false },
   ];
 
+/** Who leads the featured carousel, by name; anyone not listed follows in
+ * the platform's order. The wall below keeps the platform's order. */
+const FEATURED_FIRST: readonly string[] = ["Databricks"];
+
+const featuredRank = (sponsor: PublicSponsor) => {
+  const index = FEATURED_FIRST.indexOf(sponsor.name.trim());
+  return index === -1 ? FEATURED_FIRST.length : index;
+};
+
 /** The platform's sponsors by tier, each tier in organizer order. */
 function SponsorWall({ sponsors }: { sponsors: readonly PublicSponsor[] }) {
   const tiers = TIERS.map((entry) => ({
@@ -211,9 +220,9 @@ function SponsorsScene({
   const collectFood = useCollectFood();
   const [slide, setSlide] = useState(0);
   /** Sponsors with a blurb are the featured slides. */
-  const featured = sponsors.filter(
-    (sponsor) => sponsor.blurb?.trim() && sponsor.logoUrl
-  );
+  const featured = sponsors
+    .filter((sponsor) => sponsor.blurb?.trim() && sponsor.logoUrl)
+    .sort((a, b) => featuredRank(a) - featuredRank(b));
   /** One closing slide follows the featured ones: the laksa easter egg. */
   const slideCount = featured.length + 1;
   const bowlSlide = slideCount - 1;
