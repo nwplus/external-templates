@@ -1,6 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { getApplicationDeadline, getFaqs, toDeadlineMs } from "./platform-api";
+import {
+  getApplicationDeadline,
+  getFaqs,
+  getSponsors,
+  toDeadlineMs,
+} from "./platform-api";
 
 const respondWith = (status: number, body: unknown) => {
   const fetchMock = vi.fn<typeof fetch>(
@@ -46,6 +51,31 @@ describe("getFaqs", () => {
   it("throws when the API fails", async () => {
     respondWith(500, {});
     await expect(getFaqs()).rejects.toThrow("500");
+  });
+});
+
+describe("getSponsors", () => {
+  it("reads this site's own season", async () => {
+    const sponsors = [
+      {
+        id: "1",
+        name: "TELUS",
+        tier: "platinum",
+        logoUrl: "https://api.nwplus.io/files/cms/telus.png",
+        linkUrl: "https://www.telus.com",
+        blurb: null,
+      },
+    ];
+    const fetchMock = respondWith(200, { faqs: [], sponsors });
+    expect(await getSponsors()).toEqual(sponsors);
+    expect(fetchMock.mock.calls[0]?.[0]).toMatch(
+      /\/public\/hackathons\/nwhacks\/content\?year=2027$/
+    );
+  });
+
+  it("is empty until organizers create the season", async () => {
+    respondWith(404, { error: { code: "NOT_FOUND" } });
+    expect(await getSponsors()).toEqual([]);
   });
 });
 

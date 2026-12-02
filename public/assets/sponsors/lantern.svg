@@ -1,0 +1,30 @@
+<svg width="200" height="150" viewBox="76 0 200 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+<ellipse cx="175.719" cy="80.4246" rx="98.7194" ry="62.5096" fill="url(#a)"/>
+<path d="M178.007 17.1529L177.625 144.459" stroke="url(#b)" stroke-width="1.14347" stroke-linecap="round"/>
+<path d="M152.849 20.3931C81.3818 72.9927 115.877 114.538 157.232 142.744" stroke="url(#c)" stroke-width="1.14347" stroke-linecap="round"/>
+<path d="M201.828 19.4388C259.001 61.7477 257.095 112.632 198.397 144.268" stroke="url(#d)" stroke-width="1.14347" stroke-linecap="round"/>
+<path d="M147.133 16.7715C147.133 14.6665 148.839 12.96 150.944 12.96H203.925C206.03 12.96 207.737 14.6665 207.737 16.7715V21.3454H147.133V16.7715Z" fill="#642520"/>
+<path d="M148.273 144.458C148.273 146.563 149.98 148.27 152.085 148.27H205.066C207.171 148.27 208.877 146.563 208.877 144.458V139.884H148.273V144.458Z" fill="#642520"/>
+<path d="M178.006 1.90625V15.2467" stroke="#642520" stroke-width="3.81156" stroke-linecap="round"/>
+<defs>
+<linearGradient id="a" x1="175.719" y1="17.915" x2="175.719" y2="142.934" gradientUnits="userSpaceOnUse">
+<stop stop-color="#F5D697"/>
+<stop offset="1" stop-color="#ECA415"/>
+</linearGradient>
+<linearGradient id="b" x1="178.125" y1="144.46" x2="178.507" y2="17.1545" gradientUnits="userSpaceOnUse">
+<stop stop-color="#F6EBD5"/>
+<stop offset="0.480769" stop-color="#EBBF64"/>
+<stop offset="0.985577" stop-color="#F6EBD5"/>
+</linearGradient>
+<linearGradient id="c" x1="121.759" y1="37.756" x2="174.886" y2="132.884" gradientUnits="userSpaceOnUse">
+<stop stop-color="#F8E6C1"/>
+<stop offset="0.5" stop-color="#EABF65"/>
+<stop offset="1" stop-color="#F8E6C1"/>
+</linearGradient>
+<linearGradient id="d" x1="235.092" y1="48.934" x2="170.566" y2="118.424" gradientUnits="userSpaceOnUse">
+<stop stop-color="#F8E6C1"/>
+<stop offset="0.5" stop-color="#EABF65"/>
+<stop offset="1" stop-color="#F8E6C1"/>
+</linearGradient>
+</defs>
+</svg>

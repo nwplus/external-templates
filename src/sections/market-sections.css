@@ -745,6 +745,124 @@
   height: 100%;
   object-fit: contain;
 }
+/* The sponsor wall fills the stretch between the carousel and the footer.
+ * `--u` is one pixel of the scene's design frame, so the sizes below read
+ * in design pixels. */
+.sponsor-wall {
+  --u: calc(100cqw / 1512);
+  position: absolute;
+  left: 9.92%;
+  top: 32.13%;
+  width: 80.62%;
+  height: 33.03%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(56 * var(--u));
+}
+.market-mobile .sponsor-wall {
+  --u: calc(100cqw / 402);
+  left: 5.47%;
+  top: 32.16%;
+  width: 89.06%;
+  height: 28.5%;
+  gap: calc(18 * var(--u));
+}
+.sponsor-tier {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: calc(28 * var(--u)) calc(40 * var(--u));
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.market-mobile .sponsor-tier {
+  gap: calc(10 * var(--u)) calc(12 * var(--u));
+}
+.sponsor-tier a,
+.sponsor-tier span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.2s ease;
+}
+.sponsor-tier img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+@media (hover: hover) {
+  .sponsor-tier a:hover {
+    transform: scale(1.04);
+  }
+}
+.sponsor-lantern {
+  --w: 372;
+  width: calc(var(--w) * var(--u));
+  aspect-ratio: 4 / 3;
+}
+/* The logo sits on the lantern's paper, between its two caps. */
+.sponsor-lantern a,
+.sponsor-lantern span {
+  padding: 23% 20% 16%;
+  background: url("/assets/sponsors/lantern.svg") center / 100% 100% no-repeat;
+}
+.sponsor-tier:is([data-tier="title"], [data-tier="platinum"]) .sponsor-lantern {
+  --w: 517;
+}
+.sponsor-tag {
+  --w: 300;
+  --h: 110;
+  width: calc(var(--w) * var(--u));
+  height: calc(var(--h) * var(--u));
+}
+/* Uploaded logos that bring their own backdrop get its corners eased. */
+.sponsor-tag img {
+  border-radius: calc(8 * var(--u));
+}
+.sponsor-tier:is([data-tier="bronze"], [data-tier="startup"]) .sponsor-tag {
+  --w: 240;
+  --h: 92;
+}
+.sponsor-tier[data-tier="inkind"] .sponsor-tag {
+  --w: 190;
+  --h: 76;
+}
+.market-mobile .sponsor-lantern {
+  --w: 141;
+}
+.market-mobile
+  .sponsor-tier:is([data-tier="title"], [data-tier="platinum"])
+  .sponsor-lantern {
+  --w: 197;
+}
+.market-mobile .sponsor-tag {
+  --w: 150;
+  --h: 56;
+}
+.market-mobile
+  .sponsor-tier:is([data-tier="bronze"], [data-tier="startup"])
+  .sponsor-tag {
+  --w: 124;
+  --h: 50;
+}
+.market-mobile .sponsor-tier[data-tier="inkind"] .sponsor-tag {
+  --w: 105;
+  --h: 44;
+}
+.market-mobile .sponsor-tag img {
+  border-radius: calc(4 * var(--u));
+}
+.sponsor-tier a:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 3px;
+}
 .sponsor-next {
   position: absolute;
   right: 8%;

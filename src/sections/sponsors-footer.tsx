@@ -15,7 +15,7 @@ import {
 } from "@/constants/footer-road";
 import { MOBILE_DINING, TEAM_HEADINGS } from "@/constants/market-interactions";
 import { SPONSORS_DESKTOP, SPONSORS_MOBILE } from "@/constants/section-art";
-import { type PublicSponsor } from "@/lib/platform-api";
+import type { PublicSponsor, SponsorTier } from "@/lib/platform-api";
 import { cn } from "@/lib/utils";
 
 import { useId, useState } from "react";
@@ -131,6 +131,72 @@ function FooterContact() {
         </a>
         .
       </p>
+    </div>
+  );
+}
+
+/** Top to bottom on the wall. The top tiers hang in lanterns; the rest sit
+ * straight on the sky, smaller with each tier. */
+const TIERS: readonly { tier: SponsorTier; label: string; lantern: boolean }[] =
+  [
+    { tier: "title", label: "Title sponsors", lantern: true },
+    { tier: "platinum", label: "Platinum sponsors", lantern: true },
+    { tier: "gold", label: "Gold sponsors", lantern: true },
+    { tier: "silver", label: "Silver sponsors", lantern: false },
+    { tier: "bronze", label: "Bronze sponsors", lantern: false },
+    { tier: "startup", label: "Startup sponsors", lantern: false },
+    { tier: "inkind", label: "In-kind sponsors", lantern: false },
+  ];
+
+/** The platform's sponsors by tier, each tier in organizer order. */
+function SponsorWall({ sponsors }: { sponsors: readonly PublicSponsor[] }) {
+  const tiers = TIERS.map((entry) => ({
+    ...entry,
+    sponsors: sponsors.filter(
+      (sponsor) => sponsor.tier === entry.tier && sponsor.logoUrl
+    ),
+  })).filter((entry) => entry.sponsors.length > 0);
+  return (
+    <div className="sponsor-wall">
+      {tiers.map(({ tier, label, lantern, sponsors }) => (
+        <ul
+          key={tier}
+          className="sponsor-tier"
+          data-tier={tier}
+          aria-label={label}
+        >
+          {sponsors.map((sponsor) => {
+            const logo = (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={sponsor.logoUrl!}
+                alt={sponsor.name.trim()}
+                loading="lazy"
+                decoding="async"
+                draggable={false}
+              />
+            );
+            return (
+              <li
+                key={sponsor.id}
+                className={lantern ? "sponsor-lantern" : "sponsor-tag"}
+              >
+                {sponsor.linkUrl ? (
+                  <a
+                    href={sponsor.linkUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {logo}
+                  </a>
+                ) : (
+                  <span>{logo}</span>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      ))}
     </div>
   );
 }
@@ -387,11 +453,7 @@ function SponsorsScene({
             : "No featured sponsors"}
         </span>
       </div>
-      {sponsors.length > 0 && (
-        <div className="sr-only">
-          Sponsors: {sponsors.map((sponsor) => sponsor.name.trim()).join(", ")}.
-        </div>
-      )}
+      <SponsorWall sponsors={sponsors} />
       <footer
         className="scene-footer"
         style={mobile ? box(0, 1508, 402, 942) : box(0, 2750, 1512, 1389)}
