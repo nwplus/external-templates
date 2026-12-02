@@ -265,19 +265,20 @@
   animation: tray-fade-up 0.3s ease 0.9s backwards;
 }
 
-/* On a phone the bubbles span the sheet, so their padding is set in px to
- * keep them short, and the ask one turns its tail up towards nugget. */
+/* On a phone the bubbles span the sheet, so their padding is set in px top
+ * and bottom to keep them short, and in their width at the sides, clear of
+ * the rounded ends. The ask one turns its tail up towards nugget. */
 .tray-sheet .tray-bubble-text {
   font-size: 15px;
 }
 .tray-sheet .tray-bubble[data-side="status"] .tray-bubble-text {
-  padding: 16px 24px 40px;
+  padding: 20px 11cqw 44px;
 }
 .tray-sheet .tray-bubble[data-side="ask"] .tray-bubble-text {
   /* Room for two lines even while it's hidden, so the button stays put;
    * the tail takes the top quarter. */
-  min-height: 96px;
-  padding: 25px 24px 0;
+  min-height: 104px;
+  padding: 28px 11cqw 4px;
   justify-content: center;
   text-align: center;
 }
