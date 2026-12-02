@@ -13,13 +13,9 @@ import { Fragment, useRef, useState } from "react";
 import "./market-sections.css";
 
 /** A mango that pops up out of the centre fruit now and then (the mango
- * sticky rice easter egg): up in the pile, a quarter of the way
- * across it on desktop, and on the big mango's crown on phones. Its centre
- * and width in design px. */
-const MANGO_POP = {
-  desktop: { x: 434, y: 388, width: 57 },
-  mobile: { x: 302, y: 652, width: 42.4 },
-} as const;
+ * sticky rice easter egg), desktop only: up in the pile, a quarter of the
+ * way across it. Its centre and width in design px. */
+const MANGO_POP = { x: 434, y: 388, width: 57 };
 /** The mango art's height over its width. */
 const MANGO_ASPECT = 132 / 152;
 
@@ -66,7 +62,7 @@ function ProjectScene({ mobile }: { mobile: boolean }) {
       : selected === 1
         ? [SELECTED_LAYERS[3]]
         : [SELECTED_LAYERS[2]];
-  const mango = MANGO_POP[mobile ? "mobile" : "desktop"];
+  const mango = MANGO_POP;
   const mangoHeight = mango.width * MANGO_ASPECT;
   const targets = mobile
     ? [
@@ -146,7 +142,7 @@ function ProjectScene({ mobile }: { mobile: boolean }) {
             )}
           </button>
           {/* Right after its target, so hovering the target lifts it. */}
-          {index === 1 && selected !== 1 && !hasMango && (
+          {index === 1 && !mobile && selected !== 1 && !hasMango && (
             <span
               className="mango-pop"
               style={box(
