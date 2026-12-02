@@ -210,19 +210,19 @@ function SponsorsScene({
 }) {
   const collectFood = useCollectFood();
   const [slide, setSlide] = useState(0);
-  /** Sponsors with a blurb are the featured lantern slides. */
+  /** Sponsors with a blurb are the featured slides. */
   const featured = sponsors.filter(
     (sponsor) => sponsor.blurb?.trim() && sponsor.logoUrl
   );
+  /** One closing slide follows the featured ones: the laksa easter egg. */
+  const slideCount = featured.length + 1;
+  const bowlSlide = slideCount - 1;
   const current = featured[slide];
   /** The last slide is a tray easter egg: the laksa flies from `origin`,
    * the arrow or dot that got there. */
   const selectSlide = (index: number, origin: HTMLElement) => {
-    if (featured.length === 0) return;
     setSlide(index);
-    if (featured.length > 1 && index === featured.length - 1) {
-      collectFood("laksa", origin);
-    }
+    if (index === bowlSlide) collectFood("laksa", origin);
   };
   const width = mobile ? 402 : 1512;
   const height = mobile ? 2450 : 4139;
@@ -352,33 +352,40 @@ function SponsorsScene({
           mobile ? box(8, 417, 386.837, 254.16) : box(327, 590, 858.2, 563.856)
         }
       >
-        {current &&
-          (current.linkUrl ? (
-            <a
-              className="sponsor-feature"
-              href={current.linkUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`Visit ${current.name}`}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={current.logoUrl!} alt={current.name} />
-            </a>
-          ) : (
-            <div className="sponsor-feature">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={current.logoUrl!} alt={current.name} />
-            </div>
-          ))}
+        {current ? (
+          <div className="sponsor-feature">
+            {current.linkUrl ? (
+              <a
+                className="sponsor-feature-logo"
+                href={current.linkUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Visit ${current.name.trim()}`}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={current.logoUrl!} alt={current.name.trim()} />
+              </a>
+            ) : (
+              <div className="sponsor-feature-logo">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={current.logoUrl!} alt={current.name.trim()} />
+              </div>
+            )}
+            <p className="sponsor-feature-blurb">{current.blurb!.trim()}</p>
+          </div>
+        ) : (
+          <div className="sponsor-feature">
+            <p className="sponsor-feature-thanks">
+              Thank you to all of our sponsors for making nwHacks possible!
+            </p>
+          </div>
+        )}
         <button
           className="sponsor-next"
           type="button"
           aria-label="Next featured sponsor"
           onClick={(event) =>
-            selectSlide(
-              (slide + 1) % Math.max(featured.length, 1),
-              event.currentTarget
-            )
+            selectSlide((slide + 1) % slideCount, event.currentTarget)
           }
         />
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -411,46 +418,48 @@ function SponsorsScene({
                 )
           }
         />
-        {featured.length > 0 && (
-          <div className="sponsor-dots">
-            {featured.map((sponsor, index) => {
-              const bowl = featured.length > 1 && index === featured.length - 1;
-              return (
-                <button
-                  key={sponsor.id}
-                  className={cn(
-                    slide === index && "active",
-                    bowl && "sponsor-dot-bowl"
-                  )}
-                  type="button"
-                  aria-label={`Show ${sponsor.name}`}
-                  aria-pressed={slide === index}
-                  onClick={(event) => selectSlide(index, event.currentTarget)}
-                >
-                  {/* The last dot is a little bowl: what's on that slide. */}
-                  {bowl && (
-                    <>
-                      <svg viewBox="0 0 12 10" aria-hidden="true">
-                        <path d="M7.2 3.6 11.4.4M5.6 3.6 9.6.9" />
-                        <path d="M.6 4.4h10.8a5.4 5.4 0 0 1-10.8 0Z" />
-                      </svg>
-                      <EggSparkle
-                        food="laksa"
-                        x={70}
-                        y={-60}
-                        size={mobile ? 2 : 0.8}
-                      />
-                    </>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        )}
+        <div className="sponsor-dots">
+          {Array.from({ length: slideCount }, (_, index) => {
+            const bowl = index === bowlSlide;
+            return (
+              <button
+                key={index}
+                className={cn(
+                  slide === index && "active",
+                  bowl && "sponsor-dot-bowl"
+                )}
+                type="button"
+                aria-label={
+                  bowl
+                    ? "Show the last slide"
+                    : `Show ${featured[index].name.trim()}`
+                }
+                aria-pressed={slide === index}
+                onClick={(event) => selectSlide(index, event.currentTarget)}
+              >
+                {/* The last dot is a little bowl: what's on that slide. */}
+                {bowl && (
+                  <>
+                    <svg viewBox="0 0 12 10" aria-hidden="true">
+                      <path d="M7.2 3.6 11.4.4M5.6 3.6 9.6.9" />
+                      <path d="M.6 4.4h10.8a5.4 5.4 0 0 1-10.8 0Z" />
+                    </svg>
+                    <EggSparkle
+                      food="laksa"
+                      x={70}
+                      y={-60}
+                      size={mobile ? 2 : 0.8}
+                    />
+                  </>
+                )}
+              </button>
+            );
+          })}
+        </div>
         <span className="sr-only" aria-live="polite">
           {current
-            ? `Featured sponsor ${slide + 1} of ${featured.length}: ${current.name}`
-            : "No featured sponsors"}
+            ? `Featured sponsor ${slide + 1} of ${featured.length}: ${current.name.trim()}`
+            : "Thank you to all of our sponsors"}
         </span>
       </div>
       <SponsorWall sponsors={sponsors} />
