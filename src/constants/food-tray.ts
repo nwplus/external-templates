@@ -125,6 +125,155 @@ export const FOOD_SPOTS: Record<
   laksa: { x: 128.1, y: 84.3, label: "below" },
 };
 
+/** A point or box in the Figma "… FOUND" frames (ITEM FOUND ANIMATION
+ * STATES), in frame px. The frames are 1512 wide, or 1553 with the content
+ * still centred on 776.5, so those are shifted 20.5 left to share one
+ * 1512-wide stage. */
+type Box = { x: number; y: number; w: number; h: number };
+
+export const FOUND_ASSETS = "/assets/tray/found";
+
+/** What pops up when a food is found: its big art and where things sit in
+ * its "… FOUND" frame. `box` is the dish as laid out (the sparkles and
+ * shine streaks ring it); the art is drawn from the box's top-left at its
+ * own size, which runs a little past the box where it has a drop shadow.
+ * `stars` are Star 10, 11 and 12's top-left corners, in that order (each
+ * twinkles on its own beat). `textY` is the top of "You found some". */
+export type FoundArt = {
+  src: string;
+  art: { w: number; h: number };
+  box: Box;
+  textY: number;
+  /** "You found some" or "You found a". */
+  article: "some" | "a";
+  name: string;
+  stars: [number, number][];
+};
+
+export const FOUND_ART: Record<Food, FoundArt> = {
+  "steamer-of-baozi": {
+    src: "steamer-of-baozi.svg",
+    art: { w: 562.398, h: 562.398 },
+    box: { x: 478, y: 144, w: 556, h: 556 },
+    textY: 740,
+    article: "some",
+    name: "Baozi!",
+    stars: [
+      [1085, 356],
+      [360, 197],
+      [374, 629],
+    ],
+  },
+  tanghulu: {
+    src: "tanghulu.svg",
+    art: { w: 640, h: 787 },
+    box: { x: 436, y: 97, w: 639.5, h: 786 },
+    textY: 733,
+    article: "some",
+    name: "Tanghulu!",
+    stars: [
+      [985, 487],
+      [714.8, 130],
+      [438, 380],
+    ],
+  },
+  taiyaki: {
+    src: "taiyaki.svg",
+    art: { w: 791, h: 494 },
+    box: { x: 369, y: 148.5, w: 774.1, h: 494 },
+    textY: 724.5,
+    article: "some",
+    name: "Taiyaki!",
+    stars: [
+      [1021, 521.5],
+      [345, 595],
+      [905, 62],
+    ],
+  },
+  "strawberry-mini-pancakes": {
+    src: "strawberry-pancakes.png",
+    art: { w: 655, h: 433 },
+    box: { x: 430, y: 165.8, w: 652, h: 416.5 },
+    textY: 664.3,
+    article: "some",
+    name: "Strawberry Pancakes!",
+    stars: [
+      [1057, 570],
+      [335, 570],
+      [313, 124],
+    ],
+  },
+  "corn-dog": {
+    src: "corn-dog.svg",
+    art: { w: 542, h: 477 },
+    box: { x: 492, y: 146, w: 541.4, h: 476.2 },
+    textY: 684.2,
+    article: "a",
+    name: "Corndog!",
+    stars: [
+      [957.5, 491],
+      [379.5, 352],
+      [618.5, 89],
+    ],
+  },
+  "kwek-kwek": {
+    src: "kwek-kwek.svg",
+    art: { w: 539, h: 520 },
+    box: { x: 487.4, y: 151.9, w: 538.2, h: 519.1 },
+    textY: 678,
+    article: "some",
+    name: "Kwek Kwek!",
+    stars: [
+      [1009.5, 434],
+      [351.5, 271],
+      [830.5, 155],
+    ],
+  },
+  "mango-sticky-rice": {
+    src: "mango-sticky-rice.svg",
+    art: { w: 624, h: 532 },
+    box: { x: 447, y: 149, w: 618, h: 524.4 },
+    textY: 680.4,
+    article: "some",
+    name: "Mango Sticky Rice!",
+    stars: [
+      [1065.5, 586],
+      [270.5, 388],
+      [1117.5, 118],
+    ],
+  },
+  laksa: {
+    src: "laksa.svg",
+    art: { w: 536, h: 536 },
+    box: { x: 491, y: 130, w: 530, h: 530 },
+    textY: 700,
+    article: "some",
+    name: "Laksa!",
+    stars: [
+      [1000.5, 569],
+      [317.5, 382],
+      [982.5, 103],
+    ],
+  },
+};
+
+/** The share of the 1512 x 982 frame the pop-up draws: everything drawn,
+ * stars and streaks included, with a little air. */
+export const FOUND_STAGE = { x: 240, y: 40, w: 1032, h: 870 };
+
+/** BAOZI FOUND's five shine streaks, which shoot out from under the rim:
+ * the way each points (deg, clockwise from right), where it starts as a
+ * share of the dish's half-size, how far it travels and its size (px),
+ * and when it fires (s into the 4.5s loop). The other dishes reuse them
+ * round their own box. */
+export const SHINE_STREAKS = [
+  { angle: -122, reach: 0.75, travel: 155, w: 115, h: 12, at: 0.28 },
+  { angle: -76, reach: 0.795, travel: 140, w: 90, h: 11, at: 0.57 },
+  { angle: -36, reach: 0.725, travel: 155, w: 129, h: 14, at: 0.42 },
+  { angle: 36, reach: 0.754, travel: 155, w: 113, h: 12, at: 0.91 },
+  { angle: 178, reach: 0.712, travel: 155, w: 136, h: 13, at: 1.14 },
+];
+
 /** The stamp the full tray earns: a printable code from admin's stampbook,
  * signed by the API. Rotating its secret there turns this link off. */
 export const STAMP_UNLOCK_URL =

@@ -234,6 +234,7 @@ export const FaqSceneMobile = ({ faqs }: { faqs: FaqsByCategory }) => {
             phases={phases}
             onPick={pick}
             offsets={TANK_OFFSETS}
+            taiyaki
           />
         </div>
 

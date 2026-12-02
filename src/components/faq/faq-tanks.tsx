@@ -1,3 +1,5 @@
+import { useCollectFood } from "@/components/food-collection";
+import { EggSparkle } from "@/components/food-egg";
 import { FAQ_CATEGORIES, type FaqCategoryId } from "@/constants/faq";
 
 import type { CSSProperties } from "react";
@@ -59,6 +61,9 @@ type TopicTankProps = {
   onPick: (id: FaqCategoryId) => void;
   /** Moves the whole tank from its desktop spot (design px). */
   offset?: Shift;
+  /** Whether its goldfish over the tag gives the taiyaki (phones, which
+   * have no long tank). */
+  taiyaki?: boolean;
 };
 
 /**
@@ -73,7 +78,9 @@ const TopicTank = ({
   selected,
   onPick,
   offset,
+  taiyaki,
 }: TopicTankProps) => {
+  const collectFood = useCollectFood();
   const origin = { x: tank.x, y: tank.y };
   const box = offset
     ? { ...tank, x: tank.x + offset.dx, y: tank.y + offset.dy }
@@ -88,7 +95,22 @@ const TopicTank = ({
       data-phase={phase}
       aria-expanded={selected}
       aria-controls="faq-questions"
-      onClick={() => onPick(tank.id)}
+      onClick={(event) => {
+        // A tap on the taiyaki goldfish (while it's swimming) gives the
+        // taiyaki too. It's art inside the button, so it's found by where
+        // the tap lands.
+        const fish = taiyaki
+          ? event.currentTarget.querySelector(".faq-taiyaki-fish")
+          : null;
+        if (fish && phase !== "gone") {
+          const r = fish.getBoundingClientRect();
+          const { clientX: x, clientY: y } = event;
+          if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) {
+            collectFood("taiyaki", fish);
+          }
+        }
+        onPick(tank.id);
+      }}
     >
       {((!offset && tank.liftBack) || tank.back).map((layer) => (
         <Art key={layer.src} layer={layer} origin={origin} />
@@ -144,9 +166,21 @@ const TopicTank = ({
           fish={fish}
           origin={origin}
           seed={seed + 5 + i}
-          className="faq-fish-body"
+          className={
+            taiyaki && i === 0
+              ? "faq-fish-body faq-taiyaki-fish"
+              : "faq-fish-body"
+          }
         />
       ))}
+      {taiyaki && tank.fishOverLabel?.[0] && (
+        <span
+          className="faq-fish-body pointer-events-none absolute"
+          style={boxStyle(tank.fishOverLabel[0], origin)}
+        >
+          <EggSparkle food="taiyaki" x={50} y={22} size={2.8} />
+        </span>
+      )}
     </button>
   );
 };
@@ -157,6 +191,8 @@ type TopicTanksProps = {
   onPick: (id: FaqCategoryId) => void;
   /** Per-tank moves from the desktop stack (the phone stack staggers them). */
   offsets?: Record<FaqCategoryId, Shift>;
+  /** Whether the general tank's goldfish gives the taiyaki (phones). */
+  taiyaki?: boolean;
 };
 
 /** The stack of three topic tanks. */
@@ -165,6 +201,7 @@ export const TopicTanks = ({
   phases,
   onPick,
   offsets,
+  taiyaki,
 }: TopicTanksProps) => (
   <>
     {TANKS.map((tank, i) => (
@@ -176,6 +213,7 @@ export const TopicTanks = ({
         selected={selected === tank.id}
         onPick={onPick}
         offset={offsets?.[tank.id]}
+        taiyaki={taiyaki && tank.id === "general"}
       />
     ))}
   </>
