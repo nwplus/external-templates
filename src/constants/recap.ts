@@ -36,4 +36,7 @@ export const RECAP_MOBILE = {
   photo8: { x: 52.58, y: 70.023, w: 42.26, h: 21.384 },
   lights: { x: -1.229, y: -0.057, w: 96.704, h: 42.849 },
   photo9: { x: 9.828, y: 76.43, w: 46.118, h: 15.0 },
+  /** The strawberry pancakes flyer (a tray easter egg), which the phone
+   * frame leaves out: the gap right of the green-framed photo. */
+  pancakes: { x: 68, y: 58.6, w: 24, h: 10.53 },
 } as const;

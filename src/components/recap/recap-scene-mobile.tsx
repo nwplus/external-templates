@@ -1,3 +1,4 @@
+import { FoodEgg } from "@/components/food-egg";
 import { LightboxGallery, LightboxTrigger } from "@/components/ui/lightbox";
 import { SceneLayer } from "@/components/ui/scene-layer";
 import { RECAP_MOBILE } from "@/constants/recap";
@@ -75,6 +76,19 @@ export const RecapSceneMobile = () => (
         );
       })}
     </LightboxGallery>
+
+    <FoodEgg
+      food="strawberry-mini-pancakes"
+      box={RECAP_MOBILE.pancakes}
+      label="Add strawberry pancakes to the food tray"
+      className="recap-photo recap-flyer"
+      sparkle={{ x: 82, y: 10, size: 2.8 }}
+    >
+      <SceneLayer
+        src="/assets/recap/photo-full-8.png"
+        box={{ x: 0, y: 0, w: 100, h: 100 }}
+      />
+    </FoodEgg>
 
     <SceneLayer
       src="/assets/recap/mobile-lights.webp"
