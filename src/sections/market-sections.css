@@ -966,6 +966,10 @@
   background: transparent;
   cursor: pointer;
 }
+.sponsor-next.back {
+  right: auto;
+  left: 7%;
+}
 .sponsor-dots {
   position: absolute;
   top: 89%;
