@@ -383,14 +383,18 @@ function SponsorsScene({
         <button
           className="sponsor-next"
           type="button"
-          aria-label="Next featured sponsor"
+          aria-label={
+            slide === bowlSlide
+              ? "Back to the first featured sponsor"
+              : "Next featured sponsor"
+          }
           onClick={(event) =>
             selectSlide((slide + 1) % slideCount, event.currentTarget)
           }
         />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          className="sponsor-arrow"
+          className={cn("sponsor-arrow", slide === bowlSlide && "-scale-x-100")}
           src={
             mobile
               ? "/assets/sponsors/interactive/carousel-arrow-mobile.svg"
