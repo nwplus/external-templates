@@ -143,11 +143,14 @@
   width: max-content;
   max-width: calc(810 * var(--u));
   margin: 0;
+  padding: 0.3em 0.7em;
+  border-radius: 999px;
+  background: rgb(32 32 40 / 0.8);
   color: #fff;
   font-weight: 700;
   font-size: max(12px, calc(20 * var(--u)));
   line-height: 1.15;
-  text-shadow: 0 2px 8px rgb(0 0 0 / 0.55);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.3);
   pointer-events: none;
   animation: tray-fade 0.15s ease;
 }
