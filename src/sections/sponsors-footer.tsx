@@ -381,7 +381,7 @@ function SponsorsScene({
           </div>
         )}
         <button
-          className="sponsor-next"
+          className={cn("sponsor-next", slide === bowlSlide && "back")}
           type="button"
           aria-label={
             slide === bowlSlide
@@ -405,7 +405,7 @@ function SponsorsScene({
           style={
             mobile
               ? sceneBox(
-                  322.859375,
+                  slide === bowlSlide ? 51.035858154296875 : 322.859375,
                   118.884765625,
                   12.94140625,
                   15.435546875,
@@ -413,7 +413,7 @@ function SponsorsScene({
                   254.16015625
                 )
               : sceneBox(
-                  716.263671875,
+                  slide === bowlSlide ? 113.2249755859375 : 716.263671875,
                   263.75,
                   28.7109375,
                   34.2421875,
