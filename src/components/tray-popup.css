@@ -1,0 +1,378 @@
+/* The enlarged food tray (TrayPopup). Lengths in Figma px are written as
+ * calc(n * var(--u)): --u is one Figma px at the size the stage (desktop)
+ * or scene (phone) is drawn, from its container width. */
+
+.tray-popup {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: flex;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+/* The dimmed page with nugget's blue glow ("Original pop up" fill). */
+.tray-popup::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(
+      63.6% 63.6% at 50% 50%,
+      rgb(119 155 230 / 0.92),
+      rgb(119 155 230 / 0)
+    ),
+    rgb(32 32 40 / 0.86);
+  transition: opacity 0.42s ease;
+  animation: tray-fade 0.3s ease backwards;
+}
+.tray-popup[data-closing]::before {
+  opacity: 0;
+}
+
+/* Desktop: the Figma frame, cropped to what's drawn on it, as big as fits. */
+.tray-stage {
+  position: relative;
+  flex: none;
+  margin: auto;
+  width: min(100vw - 32px, (100dvh - 32px) * 1340 / 1010);
+  aspect-ratio: 1340 / 1010;
+  container-type: inline-size;
+  --u: calc(100cqw / 1340);
+}
+
+/* Phone: the bubbles and the button stack around the scene. */
+.tray-sheet {
+  position: relative;
+  flex: none;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(100vw - 32px, 420px);
+  padding: max(16px, env(safe-area-inset-top)) 0
+    max(16px, env(safe-area-inset-bottom));
+}
+
+.tray-scene {
+  position: absolute;
+}
+.tray-scene-phone {
+  position: relative;
+  flex: none;
+  width: 100%;
+  aspect-ratio: 1060 / 935;
+  container-type: inline-size;
+  --u: calc(100cqw / 1060);
+}
+
+.tray-layer {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Nugget rises from behind the tray once it has grown into place. */
+.tray-nugget,
+.tray-arms {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  animation: tray-rise 0.55s cubic-bezier(0.22, 1.3, 0.36, 1) 0.4s backwards;
+}
+.tray-nugget {
+  z-index: 1;
+}
+.tray-arms {
+  z-index: 3;
+}
+
+.tray-big {
+  position: absolute;
+  z-index: 2;
+  transform-origin: 0 0;
+}
+.tray-big .food-tray {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* One food: its plates over the whole tray, so it grows about its own
+ * dish. It's a button for the keyboard; the mouse goes through it. */
+.tray-food {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  pointer-events: none;
+  outline: none;
+  transition: scale 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.tray-food[data-picked] {
+  z-index: 1;
+  scale: 1.15;
+}
+/* The tray works out which dish is under the pointer from the art's
+ * pixels (TrayPopup's foodAt), so the plates themselves take no events. */
+.tray-plate {
+  position: absolute;
+  height: auto;
+  max-width: none;
+  pointer-events: none;
+}
+.tray-big[data-pointing] {
+  cursor: pointer;
+}
+.tray-food:focus-visible .tray-plate {
+  filter: drop-shadow(0 0 4px var(--lamp)) drop-shadow(0 0 2px var(--lamp));
+}
+/* What's still missing is a flat grey shape (#474747), fading in once the
+ * tray has grown, so the corner tray doesn't show it. */
+.tray-food[data-missing] .tray-plate {
+  filter: brightness(0) invert(0.28);
+  animation: tray-fade 0.3s ease 0.45s backwards;
+}
+.tray-food[data-missing]:focus-visible .tray-plate {
+  filter: brightness(0) invert(0.28) drop-shadow(0 0 4px var(--lamp))
+    drop-shadow(0 0 2px var(--lamp));
+}
+
+.tray-food-name {
+  position: absolute;
+  z-index: 5;
+  width: max-content;
+  max-width: calc(810 * var(--u));
+  margin: 0;
+  color: #fff;
+  font-weight: 700;
+  font-size: max(12px, calc(20 * var(--u)));
+  line-height: 1.15;
+  text-shadow: 0 2px 8px rgb(0 0 0 / 0.55);
+  pointer-events: none;
+  animation: tray-fade 0.15s ease;
+}
+
+.tray-stamp {
+  position: absolute;
+  z-index: 4;
+  animation: tray-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) 0.7s backwards;
+}
+.tray-stamp-mystery {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #000;
+  font-weight: 700;
+  font-size: calc(50 * var(--u));
+  line-height: 1;
+}
+.tray-stamp-link {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  transition: scale 0.2s ease;
+  animation: tray-stamp-pulse 2.4s ease-in-out 1.4s infinite;
+}
+.tray-stamp-link[data-claimed] {
+  animation: none;
+}
+.tray-stamp-link:hover {
+  scale: 1.06;
+}
+.tray-stamp-link:focus-visible {
+  outline: 2px solid var(--lamp);
+  outline-offset: 4px;
+}
+.tray-stamp-tag {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  translate: -50% -45%;
+  padding: 0.3em 0.8em;
+  border-radius: 999px;
+  background: #d44d4e;
+  color: #fff;
+  font-weight: 700;
+  font-size: max(12px, calc(17 * var(--u)));
+  line-height: 1.1;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.3);
+}
+
+/* Speech bubbles: the Figma shape stretched behind text that sets the
+ * height. Padding is in the bubble's own width (cqw), as drawn. */
+.tray-bubble {
+  /* Absolute on the desktop stage (placed inline), in the flow on a phone. */
+  position: relative;
+  container-type: inline-size;
+  z-index: 6;
+  transition:
+    opacity 0.2s ease,
+    scale 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  animation: tray-pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) 0.8s backwards;
+}
+.tray-bubble[data-side="status"] {
+  transform-origin: 96% 100%;
+}
+.tray-bubble[data-side="ask"] {
+  transform-origin: 10% 0;
+}
+.tray-bubble[data-hidden] {
+  visibility: hidden;
+  opacity: 0;
+  scale: 0.85;
+  transition:
+    opacity 0.15s ease,
+    scale 0.15s ease,
+    visibility 0s 0.15s;
+}
+.tray-bubble-shape {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.tray-bubble-text {
+  position: relative;
+  margin: 0;
+  color: #000;
+  font-weight: 500;
+  font-size: max(13px, 5.571cqw);
+  line-height: 1.2;
+  animation: tray-fade 0.2s ease;
+}
+.tray-bubble[data-side="status"] .tray-bubble-text {
+  padding: 10.03cqw 14.48cqw 19.33cqw 15.32cqw;
+}
+.tray-bubble[data-side="ask"] .tray-bubble-text {
+  /* The shape at its drawn height (223.344 / 359), with the text centred
+   * in the body below the tail (the top 57.345). */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 62.21cqw;
+  text-align: center;
+  padding: 15.97cqw 14cqw 0;
+}
+
+.tray-eat {
+  position: relative;
+  z-index: 6;
+  font-size: max(14px, calc(20 * var(--u)));
+  animation: tray-fade-up 0.3s ease 0.9s backwards;
+}
+
+/* On a phone the bubbles span the sheet, so their padding is set in px to
+ * keep them short, and the ask one turns its tail up towards nugget. */
+.tray-sheet .tray-bubble-text {
+  font-size: 15px;
+}
+.tray-sheet .tray-bubble[data-side="status"] .tray-bubble-text {
+  padding: 16px 24px 40px;
+}
+.tray-sheet .tray-bubble[data-side="ask"] .tray-bubble-text {
+  /* Room for two lines even while it's hidden, so the button stays put;
+   * the tail takes the top quarter. */
+  min-height: 96px;
+  padding: 25px 24px 0;
+  justify-content: center;
+  text-align: center;
+}
+.tray-sheet .tray-bubble[data-side="ask"] {
+  transform-origin: 90% 0;
+}
+.tray-sheet .tray-bubble[data-side="ask"] .tray-bubble-shape {
+  scale: -1 1;
+}
+/* The stamp sits near the scene's right edge on a phone: hang its tag
+ * from the right instead of the middle. */
+.tray-sheet .tray-stamp-tag {
+  left: auto;
+  right: 0;
+  translate: 0 -45%;
+}
+.tray-sheet .tray-eat {
+  font-size: 16px;
+}
+
+/* Closing: everything but the tray goes first, and the tray shrinks back
+ * into the corner. */
+.tray-popup[data-closing]
+  :is(
+    .tray-nugget,
+    .tray-arms,
+    .tray-stamp,
+    .tray-bubble,
+    .tray-eat,
+    .tray-food-name
+  ) {
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+@keyframes tray-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes tray-fade-up {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+@keyframes tray-rise {
+  from {
+    opacity: 0;
+    translate: 0 12%;
+  }
+}
+@keyframes tray-pop {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
+@keyframes tray-stamp-pulse {
+  0%,
+  70%,
+  100% {
+    scale: 1;
+  }
+  80% {
+    scale: 1.08;
+  }
+  90% {
+    scale: 0.98;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tray-popup::before {
+    transition-duration: 0.15s;
+  }
+  .tray-nugget,
+  .tray-arms,
+  .tray-stamp,
+  .tray-stamp-link,
+  .tray-bubble,
+  .tray-eat,
+  .tray-food[data-missing] .tray-plate {
+    animation: tray-fade 0.15s ease backwards;
+  }
+  .tray-stamp-link {
+    animation: none;
+  }
+  .tray-food,
+  .tray-bubble {
+    transition: none;
+  }
+  /* No shrinking back into the corner: the tray fades with the rest. */
+  .tray-popup[data-closing] .tray-big {
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+}

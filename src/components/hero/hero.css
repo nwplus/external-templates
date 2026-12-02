@@ -1,0 +1,289 @@
+/*
+ * Hero motion (components/hero). Everything decorative stops under
+ * prefers-reduced-motion, and globals.css pauses it while the hero is
+ * scrolled away.
+ */
+
+/* ---- Fitting short screens (hero-scene.tsx) ---------------------------
+ * The frame keeps the design's proportions, so on wide, short laptop screens
+ * the first screen shows the gate but cuts the characters off at the road.
+ * There, up to 80 design px of empty sky under the navbar is cropped, just
+ * enough for the first screen to reach 900 design px down (their faces).
+ * Margin percentages are of the width: 59.52% is 900px of the 1512px frame,
+ * and 5.29% is 80px. Tall screens crop nothing.
+ *
+ * The striped tower's top is only 29px into the skyline, so past 40px of
+ * crop the skyline drops by the rest to stay clear of the navbar, behind
+ * the hill; everything else stays put. Inside the frame cqw is % of its
+ * width, so this is the same crop, less 40px (2.65cqw).
+ */
+.hero-frame {
+  margin-top: calc(-1 * clamp(0px, 59.52% - 100svh, 5.29%));
+}
+
+.hero-skyline {
+  translate: 0 max(0px, clamp(0px, 59.52cqw - 100svh, 5.29cqw) - 2.65cqw);
+}
+
+/* ---- Skyline windows (hero-windows.tsx) -------------------------------- */
+
+.hero-windows {
+  transition: opacity 1.2s ease;
+}
+
+.hero-windows[data-hidden] {
+  opacity: 0;
+}
+
+/* Each window has a warm glow on top that comes and goes, all at slow,
+   per-pane speeds (--fade, --breathe, --flicker, set in hero-windows.tsx)
+   so the skyline stays in the background. Switching on and off moves
+   opacity; the breathing moves fill-opacity, so the two never fight. */
+.hero-window-glow {
+  fill: var(--lamp);
+  fill-opacity: var(--glow);
+  opacity: 0;
+  transition: opacity var(--fade) ease-in-out;
+  animation: hero-window-breathe var(--breathe) ease-in-out var(--breathe-delay)
+    infinite alternate;
+}
+
+.hero-window-glow[data-lit] {
+  opacity: 1;
+}
+
+@keyframes hero-window-breathe {
+  from {
+    fill-opacity: var(--glow);
+  }
+  to {
+    fill-opacity: calc(var(--glow) * 0.45);
+  }
+}
+
+/* A tired bulb: dims and recovers a couple of times, slowly, then settles
+   on whatever state it is left in (no 100% frame, so it eases back). */
+.hero-window-glow[data-flicker] {
+  animation:
+    hero-window-breathe var(--breathe) ease-in-out var(--breathe-delay) infinite
+      alternate,
+    hero-window-flicker var(--flicker) ease-in-out;
+}
+
+@keyframes hero-window-flicker {
+  0% {
+    opacity: 0.9;
+  }
+  22% {
+    opacity: 0.25;
+  }
+  40% {
+    opacity: 0.8;
+  }
+  62% {
+    opacity: 0.15;
+  }
+  82% {
+    opacity: 0.7;
+  }
+}
+
+/* ---- Lanterns (hero-lanterns.tsx) --------------------------------------
+ * Each lantern is a chain of two joints: the whole lantern swings from its
+ * hook, and the tassel swings from the bottom cap, a beat behind and a little
+ * wider, the way a loose weight trails what it hangs from. A slower, smaller
+ * gust rides on top so no two cycles look the same. Sweeping the cursor
+ * through a lantern knocks it on top of all that.
+ */
+
+.lantern-gust,
+.lantern-swing {
+  transform-origin: 49.44% 0;
+}
+
+.lantern-gust {
+  animation: lantern-gust var(--gust) ease-in-out var(--delay) infinite
+    alternate;
+}
+
+/* The breeze runs on `rotate`; a knock from the cursor (hero-lanterns.tsx)
+   rides on `transform`, which composes with it about the same pivot. */
+.lantern-swing {
+  --amp: var(--swing);
+  transform: rotate(var(--knock, 0deg));
+  animation: lantern-swing var(--period) ease-in-out var(--delay) infinite;
+}
+
+.lantern-tassel {
+  --amp: calc(var(--swing) * 1.9);
+  transform-origin: 49.44% 70.14%;
+  transform: rotate(var(--knock-tassel, 0deg));
+  animation: lantern-swing var(--period) ease-in-out
+    calc(var(--delay) + var(--period) * 0.16) infinite;
+}
+
+@keyframes lantern-swing {
+  0%,
+  100% {
+    rotate: calc(var(--amp) * -1);
+  }
+  50% {
+    rotate: var(--amp);
+  }
+}
+
+@keyframes lantern-gust {
+  from {
+    rotate: -1.2deg;
+  }
+  to {
+    rotate: 2.4deg;
+  }
+}
+
+/* ---- Fireworks (hero-fireworks.tsx, fireworks-art.tsx) -----------------
+ * Off, the layer fades away as a whole. On, it shows at once and the
+ * launches go up one after another (`--i`): a trail draws itself up from the
+ * ground, then its burst fades in on the spot where the trail ends (`--t: 1`
+ * waits for the trail). Bursts without a trail fade in on their step.
+ */
+
+.hero-fireworks {
+  --step: 200ms;
+  --rise: 0.9s;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+
+.hero-fireworks[data-on] {
+  opacity: 1;
+  transition-duration: 0s;
+}
+
+/* The reveal stroke in each trail's mask, drawn from the bottom end (the
+   paths run top to bottom) up to the top. */
+.firework-trail-reveal {
+  stroke-dasharray: 1 2;
+}
+
+.hero-fireworks[data-on] .firework-trail-reveal {
+  animation: firework-rise var(--rise) cubic-bezier(0.3, 0.6, 0.4, 1) both;
+  animation-delay: calc(var(--i) * var(--step));
+}
+
+.hero-fireworks[data-on] .firework-burst {
+  animation: firework-burst 0.7s ease-out both;
+  animation-delay: calc(var(--i) * var(--step) + var(--t) * var(--rise));
+}
+
+@keyframes firework-rise {
+  from {
+    stroke-dashoffset: -1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes firework-burst {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* The gate's roof bulbs switch off while the fireworks are up (Figma
+   "fireworks hero"), and back on after. */
+.hero-gate-lights {
+  transition: opacity 0.35s ease-out;
+}
+
+.hero-gate-lights.is-off {
+  opacity: 0;
+}
+
+/* The mountains the city lights were hiding (Figma "fireworks hero"). */
+.hero-mountains {
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+
+.hero-mountains.is-shown {
+  opacity: 1;
+}
+
+/* ---- Phone hero (hero-scene-mobile.tsx) --------------------------------
+ * The fireworks frame has the scene sitting a little lower and its sky's
+ * glow lower and wider, so with the fireworks up the layers ease down by
+ * their `--shift` and the second sky fades in over the first.
+ */
+.hero-shift {
+  transition: translate 0.9s cubic-bezier(0.3, 0.6, 0.4, 1);
+}
+
+.hero-shift[data-on] {
+  translate: 0 var(--shift);
+}
+
+.hero-sky-fireworks {
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+
+.hero-sky-fireworks[data-on] {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-shift,
+  .hero-sky-fireworks {
+    transition: none;
+  }
+
+  .lantern-gust,
+  .lantern-swing,
+  .lantern-tassel,
+  .hero-window-glow,
+  .hero-window-glow[data-flicker],
+  .hero-fireworks[data-on] .firework-trail-reveal,
+  .hero-fireworks[data-on] .firework-burst {
+    animation: none;
+  }
+}
+
+/* The gate's easter egg (GateEggArt): a wave of light runs along the roof
+ * bulbs every 8s. */
+.hero-gate-wave {
+  filter: brightness(1.9) drop-shadow(0 0 0.4cqw #ffd56b);
+  mask-image: linear-gradient(
+    100deg,
+    transparent 42%,
+    #000 50%,
+    transparent 58%
+  );
+  mask-size: 300% 100%;
+  mask-repeat: no-repeat;
+  mask-position: 100% 0;
+  animation: gate-wave 8s ease-in-out infinite 3s;
+  transition: opacity 0.35s ease-out;
+}
+.hero-gate-wave.is-off {
+  opacity: 0;
+}
+@keyframes gate-wave {
+  0% {
+    mask-position: 100% 0;
+  }
+  22%,
+  100% {
+    mask-position: 0% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-gate-wave {
+    animation: none;
+    opacity: 0;
+  }
+}

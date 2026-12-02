@@ -1,0 +1,83 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-hanken-grotesk);
+  --font-body: var(--font-hanken-grotesk);
+  --font-display: var(--font-knewave);
+  /* nwHacks 2027 palette (Figma "Final for dev") */
+  --color-night: var(--night);
+  --color-lamp: var(--lamp);
+  --color-ring: var(--ring);
+  --color-border: var(--border);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+html,
+body {
+  background: var(--background);
+  color: var(--foreground);
+  overflow-x: clip;
+  scroll-behavior: smooth;
+}
+
+:root {
+  --radius: 0.625rem;
+  /* the hero sky's outer edge, so overscroll and the page below match it */
+  --background: #06344d;
+  --foreground: #ffffff;
+  --night: #06344d;
+  --lamp: #ffe7ac;
+  --ring: #ffe7ac;
+  --border: rgb(255 255 255 / 0.1);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+/* Decorative animations only run while their section is near the viewport
+   (components/motion-gate.tsx flags the ones that are). */
+[data-motion-scope]:not([data-onscreen]) * {
+  animation-play-state: paused;
+}
+
+/* Keep live copy selectable on both layouts, including Safari/iOS.
+   Decorative images and carousel controls keep their own input behavior. */
+:where(#stats, #recap, #testimonials, [role="dialog"])
+  :is(h1, h2, h3, p, figcaption, .recap-cue) {
+  -webkit-user-select: text;
+  user-select: text;
+  cursor: text;
+}
+
+/* The glyphs remain in the illustration; these spans supply selection/copy. */
+.artwork-label {
+  color: transparent;
+  -webkit-user-select: text;
+  user-select: text;
+  pointer-events: auto;
+  cursor: text;
+}
+.artwork-label::selection {
+  color: white;
+  background: #176ea7cc;
+}
+.testi-slide:not([data-active]) .artwork-label,
+.testi-base[aria-hidden="true"] .artwork-label {
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+}

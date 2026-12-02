@@ -1,4 +1,6 @@
-allowBuilds:
-  '@firebase/util': true
-  core-js: true
-  protobufjs: true
+minimumReleaseAge: 10080
+minimumReleaseAgeStrict: true
+minimumReleaseAgeIgnoreMissingTime: false
+blockExoticSubdeps: true
+ignoreScripts: true
+allowBuilds: {}
