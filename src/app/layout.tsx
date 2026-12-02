@@ -7,10 +7,11 @@ import "./globals.css";
  * The design is set in HK Grotesk, which isn't on Google Fonts; Hanken
  * Grotesk is its open-source successor and matches it at these sizes.
  */
+// No `weight`: Hanken Grotesk is a variable font. Asking for static weights
+// makes Google Fonts answer with extensionless `/l/font?kit=…` URLs, which
+// Next 15.4's loader cannot fingerprint.
 const hankenGrotesk = Hanken_Grotesk({
   subsets: ["latin"],
-  weight: ["400", "500", "700", "800"],
-  style: ["normal"],
   display: "swap",
   variable: "--font-hanken-grotesk",
 });
