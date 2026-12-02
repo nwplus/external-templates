@@ -140,7 +140,7 @@
    * wiggles every so often. */
   animation:
     tray-slide-in 0.8s cubic-bezier(0.22, 1.2, 0.36, 1) 1s backwards,
-    tray-wiggle 9s ease-in-out 4s infinite;
+    tray-wiggle 7s ease-in-out 4s infinite;
   /* It squashes onto its base when food lands, and wiggles about its foot
    * (FoodCollection). */
   transform-origin: 50% 100%;
@@ -178,6 +178,17 @@
 .food-collection[data-settled]::after {
   inset: 0;
 }
+/* Full and not yet opened, it sits all the way out and hops now and then
+ * until it is. */
+.food-collection[data-cue],
+.food-collection[data-cue][data-out],
+.food-collection[data-cue][data-settled],
+.food-collection[data-cue][data-settled][data-out] {
+  translate: var(--tray-home) 0;
+  animation:
+    tray-slide-in 0.8s cubic-bezier(0.22, 1.2, 0.36, 1) 1s backwards,
+    tray-hop 7s ease-in-out 1s infinite;
+}
 /* While the enlarged tray is up it stands in for this one. */
 .food-collection[data-hidden] {
   visibility: hidden;
@@ -187,23 +198,61 @@
     translate: -100% 0;
   }
 }
+/* A shake about its foot with a little swell, then a long rest. */
 @keyframes tray-wiggle {
   0%,
-  9%,
+  13%,
   100% {
     rotate: 0deg;
+    scale: 1;
   }
   1.5% {
-    rotate: 7deg;
+    rotate: 14deg;
+    scale: 1.08;
   }
   3.5% {
-    rotate: -5deg;
+    rotate: -11deg;
   }
   5.5% {
-    rotate: 3.5deg;
+    rotate: 8deg;
+    scale: 1.05;
   }
   7.5% {
-    rotate: -1.5deg;
+    rotate: -5deg;
+  }
+  9.5% {
+    rotate: 2.5deg;
+    scale: 1;
+  }
+  11.5% {
+    rotate: -1deg;
+  }
+}
+/* A few bounces on the spot, each lower than the last, then a long rest.
+ * By transform, as `translate` holds its place at the edge. */
+@keyframes tray-hop {
+  0%,
+  12%,
+  100% {
+    transform: translateY(0);
+  }
+  2% {
+    transform: translateY(-24%);
+  }
+  4% {
+    transform: translateY(0);
+  }
+  5.75% {
+    transform: translateY(-12%);
+  }
+  7.5% {
+    transform: translateY(0);
+  }
+  9% {
+    transform: translateY(-5%);
+  }
+  10.5% {
+    transform: translateY(0);
   }
 }
 /* No tray in the phone frames: keep it a thumb's width in the corner. */
@@ -352,6 +401,10 @@
 @media (prefers-reduced-motion: reduce) {
   .food-collection,
   .food-collection[data-settled],
+  .food-collection[data-cue],
+  .food-collection[data-cue][data-out],
+  .food-collection[data-cue][data-settled],
+  .food-collection[data-cue][data-settled][data-out],
   .collected-food[data-landed],
   .egg-sparkle[data-on] svg {
     animation: none;

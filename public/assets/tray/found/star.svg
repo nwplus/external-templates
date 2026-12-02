@@ -1,0 +1,11 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="104" height="113.75" viewBox="0 0 104 113.75" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path id="Star 10" d="M52 0L61.6336 46.3382L104 56.875L61.6336 67.4118L52 113.75L42.3664 67.4118L0 56.875L42.3664 46.3382L52 0Z" fill="url(#paint0_linear_0_163)"/>
+<defs>
+<linearGradient id="paint0_linear_0_163" x1="10.4" y1="22.75" x2="98.8231" y2="83.383" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FFD170" stop-opacity="0.55"/>
+<stop offset="0.38" stop-color="#FFF7C9"/>
+<stop offset="0.62" stop-color="#FFFFF5"/>
+<stop offset="1" stop-color="#FFDE96" stop-opacity="0.5"/>
+</linearGradient>
+</defs>
+</svg>

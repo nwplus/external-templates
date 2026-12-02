@@ -1,13 +1,15 @@
 "use client";
 
+import { FoodFound } from "@/components/food-found";
 import { TrayPopup } from "@/components/tray-popup";
 import {
   TRAY_ASSETS as ASSETS,
   type Food,
   FOOD_LABELS,
   FOODS,
+  FOUND_ART,
+  FOUND_ASSETS,
   PLATES,
-  platesOf,
   plateStyle,
   TRAY,
 } from "@/constants/food-tray";
@@ -42,6 +44,8 @@ const TUCK_DELAY = 1600;
 const STORAGE_KEY = "nwhacks2027:tray";
 /** Whether the visitor has opened the tray before, in this browser. */
 const OPENED_KEY = "nwhacks2027:tray-opened";
+/** Whether they've opened it since it filled up: until then it hops. */
+const FULL_OPENED_KEY = "nwhacks2027:tray-full-opened";
 
 const readStored = (): Food[] => {
   try {
@@ -60,8 +64,9 @@ const reducedMotion = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 type Collection = {
-  /** Put `food` on the tray. `origin` is what was clicked: the food flies
-   * from there into its compartment. */
+  /** Put `food` on the tray. It pops up big in the middle of the screen
+   * first ("You found some …!"), then flies into its compartment. `origin`
+   * is what was clicked. */
   collect: (food: Food, origin: Element) => void;
   /** Enter a sparkle (see `EggSparkle`) into the glint rotation. */
   registerSparkle: (el: HTMLElement, food: Food) => () => void;
@@ -91,30 +96,17 @@ export function useHasFood(food: Food) {
 const listFoods = (foods: readonly Food[]) =>
   foods.map((food) => FOOD_LABELS[food]).join(", ");
 
-type Flight = { id: number; food: Food; from: DOMRect };
+/** A found food on its way to the tray: the big `art` it popped up as,
+ * from where it was on screen. */
+type Flight = { id: number; food: Food; from: DOMRect; art: string };
 
 /** Ease in and out of the arc, so the food leaves gently and settles. */
 const easeInOut = (t: number) =>
   t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
-/** A spring past 1 and back, for the pop off the egg. */
-const easeOutBack = (t: number) => 1 + 2.7 * (t - 1) ** 3 + 1.7 * (t - 1) ** 2;
-
-/** How much bigger than its tray size the food is while it's off the tray. */
-const FLIGHT_SCALE = 2.2;
-/** The share of the trip spent popping up off the egg before it flies. */
-const POP = 0.2;
-/** A flying plate is laid out at its biggest (the pop's spring overshoots
- * FLIGHT_SCALE by about a tenth) and only ever scaled down from there, so
- * it's drawn crisp at every size. Scaling up from tray size would stretch
- * a small raster. */
-const LAYOUT_SCALE = FLIGHT_SCALE * 1.12;
-
-/** One food's trip from the egg to the tray: each of its plates pops up off
- * the egg, then arcs down into its compartment, and the tray takes the
- * landing. The trip is steered frame by frame toward where the plate sits
- * in the tray right now, so it lands true even while the tray is still
- * sliding in. */
-const FoodFlight = ({
+/** A found food's trip from the middle of the screen to the tray: its big
+ * art shrinks along an arc onto where its plates sit (they're on the tray
+ * already, hidden till it lands), steered frame by frame like FoodFlight. */
+const ArtFlight = ({
   flight,
   tray,
   onLand,
@@ -123,92 +115,71 @@ const FoodFlight = ({
   tray: HTMLElement;
   onLand: (flight: Flight) => void;
 }) => {
-  const plates = platesOf(flight.food);
-  const refs = useRef<(HTMLImageElement | null)[]>([]);
+  const ref = useRef<HTMLImageElement>(null);
 
   useLayoutEffect(() => {
-    const from = {
-      x: flight.from.left + flight.from.width / 2,
-      y: flight.from.top + flight.from.height / 2,
+    const img = ref.current;
+    if (!img) return;
+    const { from } = flight;
+    const start = {
+      x: from.left + from.width / 2,
+      y: from.top + from.height / 2,
     };
     const first = tray.getBoundingClientRect();
     const distance = Math.hypot(
-      from.x - (first.left + first.width / 2),
-      from.y - (first.top + first.height / 2)
+      start.x - (first.left + first.width / 2),
+      start.y - (first.top + first.height / 2)
     );
-    const duration = Math.min(1700, 1050 + distance * 0.45);
-    const plates = platesOf(flight.food);
-    let start: number | null = null;
+    const duration = Math.min(1300, 800 + distance * 0.35);
+    // Laid out at its size on screen and only ever scaled down.
+    img.style.width = `${from.width}px`;
+    img.style.height = `${from.height}px`;
+    let began: number | null = null;
     let frame = 0;
 
     const step = (now: number) => {
-      start ??= now;
-      const progress = Math.min((now - start) / duration, 1);
-      const rect = tray.getBoundingClientRect();
-      const unit = rect.width / TRAY.width;
-      refs.current.forEach((img, i) => {
-        if (!img) return;
-        const plate = plates[i];
-        const width = plate.w * unit;
-        const height = img.naturalWidth
-          ? (width * img.naturalHeight) / img.naturalWidth
-          : width;
-        // Where the plate's centre sits in the tray, this frame.
-        const to = {
-          x: rect.left + plate.x * unit + width / 2,
-          y: rect.top + plate.y * unit + height / 2,
-        };
-        let x: number, y: number, scale: number, rotate: number;
-        if (progress < POP) {
-          // Up off the egg with a little spring.
-          const t = progress / POP;
-          x = from.x;
-          y = from.y - 24 * easeInOut(t);
-          scale = FLIGHT_SCALE * easeOutBack(t);
-          rotate = -18 * t;
-        } else {
-          // A quadratic arc whose top clears both ends by a share of the trip.
-          const t = easeInOut((progress - POP) / (1 - POP));
-          const popped = { x: from.x, y: from.y - 24 };
-          const peak = {
-            x: (popped.x + to.x) / 2,
-            y: Math.min(popped.y, to.y) - Math.max(60, distance * 0.25),
-          };
-          x = (1 - t) ** 2 * popped.x + 2 * (1 - t) * t * peak.x + t * t * to.x;
-          y = (1 - t) ** 2 * popped.y + 2 * (1 - t) * t * peak.y + t * t * to.y;
-          scale = FLIGHT_SCALE - (FLIGHT_SCALE - 1) * t;
-          rotate = -18 * (1 - t);
-        }
-        const big = {
-          width: width * LAYOUT_SCALE,
-          height: height * LAYOUT_SCALE,
-        };
-        img.style.width = `${big.width}px`;
-        img.style.transform = `translate(${x - big.width / 2}px, ${y - big.height / 2}px) scale(${scale / LAYOUT_SCALE}) rotate(${rotate}deg)`;
-      });
+      began ??= now;
+      const progress = Math.min((now - began) / duration, 1);
+      // Where its plates sit in the tray, this frame.
+      const boxes = [
+        ...tray.querySelectorAll(`[data-food="${flight.food}"]`),
+      ].map((plate) => plate.getBoundingClientRect());
+      const box = boxes.length
+        ? {
+            left: Math.min(...boxes.map((b) => b.left)),
+            right: Math.max(...boxes.map((b) => b.right)),
+            top: Math.min(...boxes.map((b) => b.top)),
+            bottom: Math.max(...boxes.map((b) => b.bottom)),
+          }
+        : first;
+      const to = {
+        x: (box.left + box.right) / 2,
+        y: (box.top + box.bottom) / 2,
+      };
+      const end = (box.right - box.left) / from.width;
+      const t = easeInOut(progress);
+      const peak = {
+        x: (start.x + to.x) / 2,
+        y: Math.min(start.y, to.y) - Math.max(60, distance * 0.2),
+      };
+      const x =
+        (1 - t) ** 2 * start.x + 2 * (1 - t) * t * peak.x + t * t * to.x;
+      const y =
+        (1 - t) ** 2 * start.y + 2 * (1 - t) * t * peak.y + t * t * to.y;
+      const scale = 1 - (1 - end) * t;
+      const rotate = -14 * Math.sin(Math.PI * t);
+      img.style.transform = `translate(${x - from.width / 2}px, ${y - from.height / 2}px) scale(${scale}) rotate(${rotate}deg)`;
       if (progress < 1) frame = requestAnimationFrame(step);
       else onLand(flight);
     };
-    frame = requestAnimationFrame(step);
+    step(performance.now());
     return () => cancelAnimationFrame(frame);
   }, [flight, tray, onLand]);
 
   return (
     <div className="food-flight" aria-hidden="true">
-      {plates.map((plate, i) => (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          key={`${plate.src}-${plate.x}`}
-          ref={(el) => {
-            refs.current[i] = el;
-          }}
-          src={`${ASSETS}/${plate.src}`}
-          alt=""
-          className="collected-food"
-          // Hidden until the first frame places it on the egg.
-          style={{ transform: "scale(0)" }}
-        />
-      ))}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img ref={ref} src={flight.art} alt="" className="collected-food" />
     </div>
   );
 };
@@ -245,12 +216,14 @@ export const SteamWisps = () =>
 /**
  * The tray in the bottom-left corner of the screen, which fills up as the
  * visitor finds the easter eggs around the page. Sections call
- * `useCollectFood()` and hand it the food their egg gives (and the element
- * that was clicked, which the food flies from).
+ * `useCollectFood()` and hand it the food their egg gives. Each find pops
+ * up big in the middle of the screen (FoodFound) until it's clicked away,
+ * then flies into the tray.
  *
  * It peeks in from the left edge and wiggles now and then; clicking it
  * opens the enlarged tray (TrayPopup), where nugget explains the hunt and
- * hands over the stamp once all eight are found.
+ * hands over the stamp once all eight are found. Full, it hops now and
+ * then until it's opened.
  *
  * It also runs the eggs' glints: every few seconds one sparkle on screen,
  * on an egg whose food is still missing, twinkles.
@@ -259,10 +232,13 @@ export function FoodCollection({ children }: { children: ReactNode }) {
   const [foods, setFoods] = useState<Food[]>([]);
   // The food that just landed, for the screen reader.
   const [landed, setLanded] = useState<Food | null>(null);
-  // A food that landed without flying in (keyboard, reduced motion): it
-  // drops into place instead.
+  // A food that landed without flying in (reduced motion): it drops into
+  // place instead.
   const [popped, setPopped] = useState<Food | null>(null);
   const [flights, setFlights] = useState<Flight[]>([]);
+  // Foods just found, waiting their turn to pop up ("You found some …!")
+  // before they fly to the tray. The first is up now.
+  const [found, setFound] = useState<Food[]>([]);
   const [tray, setTray] = useState<HTMLButtonElement | null>(null);
   const flightId = useRef(0);
   // The tray rests mostly past the left edge. It slides all the way out to
@@ -274,6 +250,8 @@ export function FoodCollection({ children }: { children: ReactNode }) {
   // Once it's been opened, the tray has done its job of catching the eye:
   // from then on it sits all the way out in the corner, without wiggling.
   const [settled, setSettled] = useState(false);
+  // Whether it's been opened since it filled up: until then it hops.
+  const [fullOpened, setFullOpened] = useState(false);
 
   // Storage only exists in the browser, so the stored tray is read after the
   // first render (which matches the static export: an empty tray).
@@ -282,19 +260,27 @@ export function FoodCollection({ children }: { children: ReactNode }) {
     if (stored.length) setFoods(stored);
     try {
       if (localStorage.getItem(OPENED_KEY) === "1") setSettled(true);
+      if (localStorage.getItem(FULL_OPENED_KEY) === "1") setFullOpened(true);
     } catch {
       // Blocked storage: it peeks again on every visit.
     }
   }, []);
 
-  // Fetch the food art up front, so a plate has its size from the first
-  // frame of its flight.
+  // Fetch the tray's food art up front, so a plate has its size from the
+  // first frame it's drawn; the big art for the pop-ups follows once the
+  // page has settled.
   useEffect(() => {
     for (const { src } of PLATES) new Image().src = `${ASSETS}/${src}`;
+    const later = setTimeout(() => {
+      for (const { src } of Object.values(FOUND_ART)) {
+        new Image().src = `${FOUND_ASSETS}/${src}`;
+      }
+    }, 3000);
+    return () => clearTimeout(later);
   }, []);
 
   const collect = useCallback(
-    (food: Food, origin: Element) => {
+    (food: Food) => {
       if (foods.includes(food)) return;
       const next = [...foods, food];
       setFoods(next);
@@ -303,7 +289,16 @@ export function FoodCollection({ children }: { children: ReactNode }) {
       } catch {
         // Private mode or blocked storage: the tray won't survive a reload.
       }
-      const from = origin.getBoundingClientRect();
+      setFound((current) => [...current, food]);
+    },
+    [foods]
+  );
+
+  /** The pop-up's been clicked away: its food flies from `art` to the tray. */
+  const dismissFound = useCallback(
+    (art: HTMLElement | null) => {
+      const food = found[0];
+      if (!food) return;
       // Food found before the tray has slid in (the hero's gate, right
       // away) calls the tray out now rather than flying off screen.
       for (const animation of tray?.getAnimations() ?? []) {
@@ -316,10 +311,16 @@ export function FoodCollection({ children }: { children: ReactNode }) {
       }
       clearTimeout(tuckTimer.current);
       setOut(true);
-      if (from.width > 0 && !reducedMotion()) {
+      const from = art?.getBoundingClientRect();
+      if (from && from.width > 0 && !reducedMotion()) {
         setFlights((current) => [
           ...current,
-          { id: ++flightId.current, food, from },
+          {
+            id: ++flightId.current,
+            food,
+            from,
+            art: `${FOUND_ASSETS}/${FOUND_ART[food].src}`,
+          },
         ]);
       } else {
         setLanded(food);
@@ -327,7 +328,11 @@ export function FoodCollection({ children }: { children: ReactNode }) {
         tuckTimer.current = setTimeout(() => setOut(false), TUCK_DELAY);
       }
     },
-    [foods, tray]
+    [found, tray]
+  );
+  const closeFound = useCallback(
+    () => setFound((current) => current.slice(1)),
+    []
   );
   useEffect(() => () => clearTimeout(tuckTimer.current), []);
 
@@ -395,7 +400,10 @@ export function FoodCollection({ children }: { children: ReactNode }) {
     return () => clearTimeout(timer);
   }, []);
 
-  const flying = new Set(flights.map(({ food }) => food));
+  // On the tray but not to be seen there yet.
+  const flying = new Set([...flights.map(({ food }) => food), ...found]);
+  const full = foods.length === FOODS.length;
+  const cue = full && !fullOpened && !flying.size;
   const context = useMemo(
     () => ({ collect, registerSparkle, foods }),
     [collect, registerSparkle, foods]
@@ -411,6 +419,7 @@ export function FoodCollection({ children }: { children: ReactNode }) {
         data-out={out ? "" : undefined}
         data-settled={settled ? "" : undefined}
         data-hidden={open ? "" : undefined}
+        data-cue={cue ? "" : undefined}
         aria-haspopup="dialog"
         aria-label={`Open food tray: ${
           foods.length
@@ -420,8 +429,10 @@ export function FoodCollection({ children }: { children: ReactNode }) {
         onClick={() => {
           setOpen(true);
           setSettled(true);
+          if (full) setFullOpened(true);
           try {
             localStorage.setItem(OPENED_KEY, "1");
+            if (full) localStorage.setItem(FULL_OPENED_KEY, "1");
           } catch {
             // Blocked storage: it settles for this visit only.
           }
@@ -439,6 +450,7 @@ export function FoodCollection({ children }: { children: ReactNode }) {
               "collected-food",
               flying.has(plate.food) && "invisible"
             )}
+            data-food={plate.food}
             data-landed={plate.food === popped ? "" : undefined}
             style={plateStyle(plate)}
           />
@@ -449,9 +461,17 @@ export function FoodCollection({ children }: { children: ReactNode }) {
           <Steam key={steam.food} {...steam} />
         ))}
       </button>
+      {found[0] && (
+        <FoodFound
+          key={found[0]}
+          food={found[0]}
+          onDismiss={dismissFound}
+          onClosed={closeFound}
+        />
+      )}
       {tray &&
         flights.map((flight) => (
-          <FoodFlight
+          <ArtFlight
             key={flight.id}
             flight={flight}
             tray={tray}
