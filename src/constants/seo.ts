@@ -3,10 +3,10 @@ export const SITE_TITLE = "nwHacks 2027";
 export const SITE_DESCRIPTION =
   "nwHacks is Western Canada's largest hackathon. Join us in person on January 16-17, 2027 at the UBC Life Sciences Institute for a weekend of creativity, community, and innovation.";
 export const SOCIAL_IMAGE = {
-  url: "/assets/nwhacks-2027-social.png",
-  width: 1512,
-  height: 982,
-  alt: "nwHacks 2027 night market illustration and event introduction",
+  url: "/opengraph-image.png",
+  width: 1200,
+  height: 630,
+  alt: "nwHacks night market gate, fireworks, and mascots",
 };
 
 export const EVENT_STRUCTURED_DATA = {
