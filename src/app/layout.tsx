@@ -1,3 +1,10 @@
+import {
+  SITE_DESCRIPTION,
+  SITE_TITLE,
+  SITE_URL,
+  SOCIAL_IMAGE,
+} from "@/constants/seo";
+
 import type { Metadata } from "next";
 import { Hanken_Grotesk, Knewave } from "next/font/google";
 
@@ -23,26 +30,24 @@ const knewave = Knewave({
   variable: "--font-knewave",
 });
 
-const siteUrl = "https://nwhacks.io";
-const title = "nwHacks 2027";
-const metaDescription =
-  "nwHacks is Western Canada's largest hackathon. Join us in person on January 16-17, 2027 at the UBC Life Sciences Institute for a weekend of creativity, community, and innovation.";
-
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  title,
-  description: metaDescription,
+  metadataBase: new URL(SITE_URL),
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
+  alternates: { canonical: "/" },
   openGraph: {
-    title,
-    description: metaDescription,
-    url: siteUrl,
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    url: SITE_URL,
+    images: [SOCIAL_IMAGE],
     siteName: "nwHacks",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title,
-    description: metaDescription,
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    images: [SOCIAL_IMAGE],
   },
 };
 

@@ -1,2 +1,4 @@
 User-agent: *
 Disallow: /assets/profiles/*
+
+Sitemap: https://nwhacks.io/sitemap.xml
