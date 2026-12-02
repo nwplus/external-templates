@@ -1,5 +1,6 @@
 import { FoodCollection } from "@/components/food-collection";
 import MotionGate from "@/components/motion-gate";
+import { EVENT_STRUCTURED_DATA, serializeJsonLd } from "@/constants/seo";
 import { getSponsors, type PublicSponsor } from "@/lib/platform-api";
 import About from "@/sections/about";
 import Faq from "@/sections/faq";
@@ -21,6 +22,12 @@ export default async function Home() {
   }
   return (
     <div className="relative">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd(EVENT_STRUCTURED_DATA),
+        }}
+      />
       <FoodCollection>
         <Navbar />
         <Hero />

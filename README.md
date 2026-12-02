@@ -36,6 +36,14 @@ Sites are hosted on Firebase Hosting and deployed by `.github/workflows/firebase
 
 The workflow runs `firebase deploy --only hosting:<branch name>`, so the branch name, the `target` in `firebase.json`, and the key in `.firebaserc` must match exactly. To set up a new year, branch from the previous site, rename those entries for the new `_dev` and `_main` branches, and create the two hosting sites in the Firebase console before the first deploy.
 
+## Search and sharing metadata
+
+`src/constants/seo.ts` owns the production URL, shared description, original social image and event facts. `src/app/layout.tsx` renders the canonical and sharing metadata; the homepage renders escaped Event JSON-LD. Dates use the published January 16–17, 2027 range without inventing an arrival or closing time. This markup does not guarantee a Google rich result.
+
+`src/app/sitemap.ts` exports a static sitemap for the single public homepage. `public/robots.txt` advertises it while retaining the profile-image crawler restriction. Keep canonical, sitemap and sharing URLs on `https://nwhacks.io/`, including preview builds; the preview hostname is not the public search destination.
+
+After these changes reach production, a verified owner should select the `nwhacks.io` property in Google Search Console, submit `https://nwhacks.io/sitemap.xml`, run URL Inspection on the homepage and request indexing. Property ownership and actual Google indexing must be checked in Search Console; a successful build or preview does not verify them. Do not submit a PR preview URL for indexing.
+
 ## Contributing
 
 Check out our [contribution guidelines](<!--- Link to CONTRIBUTING.md -->)
