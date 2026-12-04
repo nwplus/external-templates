@@ -159,9 +159,24 @@ const featuredRank = (sponsor: PublicSponsor) => {
 
 /** The platform's sponsors by tier, each tier in organizer order. */
 function SponsorWall({ sponsors }: { sponsors: readonly PublicSponsor[] }) {
+  // League partner placement stays in the smallest row, including before CMS setup.
+  const wallSponsors: readonly PublicSponsor[] = [
+    ...sponsors.filter(
+      (sponsor) =>
+        sponsor.name.replace(/\s+/g, "").toLowerCase() !== "purebuttons"
+    ),
+    {
+      id: "league-pure-buttons",
+      name: "Pure Buttons",
+      tier: "inkind",
+      logoUrl: "/assets/sponsors/pure-buttons.png",
+      linkUrl: "https://www.purebuttons.com/",
+      blurb: null,
+    },
+  ];
   const tiers = TIERS.map((entry) => ({
     ...entry,
-    sponsors: sponsors.filter(
+    sponsors: wallSponsors.filter(
       (sponsor) => sponsor.tier === entry.tier && sponsor.logoUrl
     ),
   })).filter((entry) => entry.sponsors.length > 0);
