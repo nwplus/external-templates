@@ -15,7 +15,7 @@ export interface RoleLink {
 export const HERO_ROLE_LINKS: RoleLink[] = [
   {
     label: "Hacker",
-    href: "https://portal.nwplus.io/nwhacks",
+    href: "https://portal.nwplus.io/nwhacks/application",
     face: "#f2d69f",
     slab: "#cf9f3e",
     ink: "#07354e",
