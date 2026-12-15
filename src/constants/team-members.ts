@@ -192,14 +192,6 @@ export const teamMembers = [
     social: "https://joycesoyeonpark.wixsite.com/joyce-park",
   },
   {
-    img: "/assets/footer/profiles/Lilit_Vanyan.webp",
-    name: "Lilit Vanyan",
-    emoji: "💋",
-    color: "#F2ACB9",
-    title: "Marketing Coordinator",
-    social: "https://www.linkedin.com/in/lilit-vanyan-5626a2240/",
-  },
-  {
     img: "/assets/footer/profiles/Daisy_Han.webp",
     name: "Daisy Han",
     emoji: "😛",
