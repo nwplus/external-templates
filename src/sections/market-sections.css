@@ -782,13 +782,13 @@
 .sponsor-carousel {
   position: absolute;
 }
-/* A slide sits on the sign's paper: clear of the arch above, the arrow to
- * the right and the dots below. */
+/* A slide sits centred on the sign's paper: clear of the arch above, the
+ * arrows either side and the dots below. */
 .sponsor-feature {
   position: absolute;
-  left: 14%;
+  left: 18%;
   top: 19%;
-  width: 67%;
+  width: 64%;
   height: 53%;
   display: flex;
   flex-direction: column;

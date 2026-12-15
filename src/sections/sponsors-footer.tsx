@@ -239,6 +239,61 @@ function SponsorsScene({
     setSlide(index);
     if (index === bowlSlide) collectFood("laksa", origin);
   };
+  /** The sign's arrows step one slide and stop at the ends, so neither one
+   * points one way and jumps the other. `back` is the left one, mirrored. */
+  const arrow = (back: boolean) => (
+    <>
+      <button
+        className={cn("sponsor-next", back && "back")}
+        type="button"
+        aria-label={
+          back ? "Previous featured sponsor" : "Next featured sponsor"
+        }
+        onClick={(event) => {
+          const to = slide + (back ? -1 : 1);
+          // This arrow hides at its end, so focus moves to the other one.
+          if (to === 0 || to === bowlSlide) {
+            event.currentTarget.parentElement
+              ?.querySelector<HTMLElement>(
+                back ? ".sponsor-next:not(.back)" : ".sponsor-next.back"
+              )
+              ?.focus({ preventScroll: true });
+          }
+          selectSlide(to, event.currentTarget);
+        }}
+      />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        className={cn("sponsor-arrow", back && "-scale-x-100")}
+        src={
+          mobile
+            ? "/assets/sponsors/interactive/carousel-arrow-mobile.svg"
+            : "/assets/sponsors/interactive/carousel-arrow.svg"
+        }
+        alt=""
+        aria-hidden="true"
+        style={
+          mobile
+            ? sceneBox(
+                back ? 51.035858154296875 : 322.859375,
+                118.884765625,
+                12.94140625,
+                15.435546875,
+                386.83660888671875,
+                254.16015625
+              )
+            : sceneBox(
+                back ? 113.2249755859375 : 716.263671875,
+                263.75,
+                28.7109375,
+                34.2421875,
+                858.1995239257812,
+                563.8564453125
+              )
+        }
+      />
+    </>
+  );
   const width = mobile ? 402 : 1512;
   const height = mobile ? 2450 : 4139;
   const box = (x: number, y: number, w: number, h: number) =>
@@ -395,48 +450,8 @@ function SponsorsScene({
             </p>
           </div>
         )}
-        <button
-          className={cn("sponsor-next", slide === bowlSlide && "back")}
-          type="button"
-          aria-label={
-            slide === bowlSlide
-              ? "Back to the first featured sponsor"
-              : "Next featured sponsor"
-          }
-          onClick={(event) =>
-            selectSlide((slide + 1) % slideCount, event.currentTarget)
-          }
-        />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          className={cn("sponsor-arrow", slide === bowlSlide && "-scale-x-100")}
-          src={
-            mobile
-              ? "/assets/sponsors/interactive/carousel-arrow-mobile.svg"
-              : "/assets/sponsors/interactive/carousel-arrow.svg"
-          }
-          alt=""
-          aria-hidden="true"
-          style={
-            mobile
-              ? sceneBox(
-                  slide === bowlSlide ? 51.035858154296875 : 322.859375,
-                  118.884765625,
-                  12.94140625,
-                  15.435546875,
-                  386.83660888671875,
-                  254.16015625
-                )
-              : sceneBox(
-                  slide === bowlSlide ? 113.2249755859375 : 716.263671875,
-                  263.75,
-                  28.7109375,
-                  34.2421875,
-                  858.1995239257812,
-                  563.8564453125
-                )
-          }
-        />
+        {slide > 0 && arrow(true)}
+        {slide < bowlSlide && arrow(false)}
         <div className="sponsor-dots">
           {Array.from({ length: slideCount }, (_, index) => {
             const bowl = index === bowlSlide;
