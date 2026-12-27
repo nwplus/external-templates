@@ -55,7 +55,7 @@
 }
 @media (width >= 1280px) {
   .sponsors-wrapper {
-    padding-bottom: 96px;
+    padding-bottom: 112px;
     overflow: hidden;
     background: #2e3046;
   }
@@ -1088,12 +1088,10 @@
 .footer-links {
   font-family: "Space Grotesk", sans-serif;
   display: flex;
-  flex-wrap: wrap;
   justify-content: space-between;
-  column-gap: 0.8em;
   width: 97.52%;
   margin-top: 0.79365cqw;
-  font-size: 1.45cqw;
+  font-size: 1.7857cqw;
   font-weight: 700;
   line-height: 1.6;
 }
@@ -1157,6 +1155,21 @@
   font-size: 1.2889cqw;
   font-weight: 700;
 }
+.footer-copyright p {
+  margin: 0;
+}
+.footer-status-link {
+  display: inline-block;
+  margin-top: 0.45em;
+  font-size: 0.65em;
+  font-weight: 500;
+  opacity: 0.8;
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+}
+.footer-status-link:hover {
+  opacity: 1;
+}
 .market-mobile .footer-contact {
   left: 11.6915%;
   top: 0;
@@ -1176,7 +1189,7 @@
 .market-mobile .footer-links {
   width: 100%;
   margin-top: 1.99005cqw;
-  font-size: 2.55cqw;
+  font-size: 3.20053cqw;
   line-height: 1.478;
 }
 .market-mobile .newsletter {

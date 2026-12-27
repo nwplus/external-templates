@@ -91,13 +91,6 @@ function FooterContact() {
         >
           Code of Conduct
         </a>
-        <a
-          href="https://status.nwplus.io"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          System Status
-        </a>
       </nav>
       {/* TODO: Connect the newsletter provider before enabling submission. */}
       <form
@@ -519,7 +512,17 @@ function SponsorsScene({
       >
         <FooterContact />
         <h2 className="sr-only">Meet the minds behind nwHacks</h2>
-        <p className="footer-copyright">Copyright © nwHacks 2027</p>
+        <div className="footer-copyright">
+          <p>Copyright © nwHacks 2027</p>
+          <a
+            className="footer-status-link"
+            href="https://status.nwplus.io"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            System Status
+          </a>
+        </div>
       </footer>
     </div>
   );
