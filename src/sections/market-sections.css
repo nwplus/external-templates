@@ -55,7 +55,7 @@
 }
 @media (width >= 1280px) {
   .sponsors-wrapper {
-    padding-bottom: 96px;
+    padding-bottom: 112px;
     overflow: hidden;
     background: #2e3046;
   }
@@ -1154,6 +1154,21 @@
   text-align: center;
   font-size: 1.2889cqw;
   font-weight: 700;
+}
+.footer-copyright p {
+  margin: 0;
+}
+.footer-status-link {
+  display: inline-block;
+  margin-top: 0.45em;
+  font-size: 0.65em;
+  font-weight: 500;
+  opacity: 0.8;
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+}
+.footer-status-link:hover {
+  opacity: 1;
 }
 .market-mobile .footer-contact {
   left: 11.6915%;
