@@ -91,6 +91,13 @@ function FooterContact() {
         >
           Code of Conduct
         </a>
+        <a
+          href="https://status.nwplus.io"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          System Status
+        </a>
       </nav>
       {/* TODO: Connect the newsletter provider before enabling submission. */}
       <form

@@ -1088,10 +1088,12 @@
 .footer-links {
   font-family: "Space Grotesk", sans-serif;
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
+  column-gap: 0.8em;
   width: 97.52%;
   margin-top: 0.79365cqw;
-  font-size: 1.7857cqw;
+  font-size: 1.45cqw;
   font-weight: 700;
   line-height: 1.6;
 }
@@ -1174,7 +1176,7 @@
 .market-mobile .footer-links {
   width: 100%;
   margin-top: 1.99005cqw;
-  font-size: 3.20053cqw;
+  font-size: 2.55cqw;
   line-height: 1.478;
 }
 .market-mobile .newsletter {
